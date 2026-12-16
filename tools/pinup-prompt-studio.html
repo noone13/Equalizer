@@ -1,0 +1,1871 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Prompt Studio — Figurki Pin-Up</title>
+<style>
+  :root{
+    --porcelain:#f2ece1;
+    --panel:#fffbf3;
+    --panel-2:#ece3d2;
+    --ink:#241e17;
+    --ink-soft:#5c5045;
+    --resin:#c04a2e;
+    --resin-ink:#7a2e1c;
+    --teal:#276b62;
+    --line:#d9cbb3;
+    --shadow: 0 1px 0 rgba(36,30,23,.05), 0 8px 24px -12px rgba(36,30,23,.25);
+    --radius: 3px;
+  }
+  :root[data-theme="dark"]{
+    --porcelain:#171319;
+    --panel:#211c25;
+    --panel-2:#2a232d;
+    --ink:#f1e8d8;
+    --ink-soft:#b7ab98;
+    --resin:#e2694a;
+    --resin-ink:#f3a688;
+    --teal:#5fb3a6;
+    --line:#3c3340;
+    --shadow: 0 1px 0 rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.6);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --porcelain:#171319;
+      --panel:#211c25;
+      --panel-2:#2a232d;
+      --ink:#f1e8d8;
+      --ink-soft:#b7ab98;
+      --resin:#e2694a;
+      --resin-ink:#f3a688;
+      --teal:#5fb3a6;
+      --line:#3c3340;
+      --shadow: 0 1px 0 rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.6);
+    }
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--porcelain);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--resin); color:#fff; }
+
+  h1,h2,h3{ font-family: Georgia,"Playfair Display","Times New Roman",serif; text-wrap:balance; margin:0; }
+
+  .band{
+    background: var(--ink);
+    color: var(--porcelain);
+    border-bottom:4px solid var(--resin);
+    padding: 2.2rem 1.5rem 1.8rem;
+  }
+  :root[data-theme="dark"] .band{ background:#0f0c11; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .band{ background:#0f0c11; } }
+
+  .band-inner{ max-width:1080px; margin:0 auto; }
+  .eyebrow{
+    font-size:.72rem; letter-spacing:.16em; text-transform:uppercase;
+    color: var(--resin); font-weight:700; margin-bottom:.6rem; display:block;
+  }
+  .band h1{ font-size: clamp(1.9rem, 4vw, 2.7rem); font-weight:700; font-style:italic; letter-spacing:-.01em; }
+  .band p{ margin:.6rem 0 0; max-width:56ch; color:#cabfae; font-size:.95rem; }
+
+  main{ max-width:1080px; margin:0 auto; padding: 1.75rem 1.5rem 4rem; }
+
+  .presets{ display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.75rem; }
+  .preset-btn{
+    font-size:.78rem; padding:.5rem .85rem; border-radius: 999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink-soft);
+    cursor:pointer; font-weight:600; transition: border-color .15s, color .15s;
+  }
+  .preset-btn:hover{ border-color:var(--resin); color:var(--resin); }
+
+  .layout{ display:grid; grid-template-columns: minmax(0,1fr) minmax(320px,400px); gap: 1.75rem; align-items:start; }
+  @media (max-width: 800px){ .layout{ grid-template-columns: 1fr; } }
+
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:1.25rem 1.35rem; box-shadow:var(--shadow); }
+  .stack{ display:flex; flex-direction:column; gap:1rem; }
+
+  .field-label{ display:block; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--resin-ink); font-weight:700; margin-bottom:.45rem; }
+  .field-hint{ font-size:.78rem; color:var(--ink-soft); margin:.3rem 0 0; }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:.4rem; }
+  .chip{ padding:.4rem .8rem; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); font-size:.83rem; cursor:pointer; font-weight:600; }
+  .chip[aria-pressed="true"]{ background:var(--resin); border-color:var(--resin); color:#fff; }
+
+  .filter-btn{
+    font-size:.66rem; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap;
+    padding:.25rem .55rem; border-radius:999px; border:1px solid var(--line);
+    background:transparent; color:var(--ink-soft); cursor:pointer; font-weight:700;
+  }
+  .filter-btn:hover{ border-color:var(--teal); }
+  .filter-btn[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
+
+  .limb-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+  .limb-grid .field-label{ margin-bottom:.3rem; }
+
+  textarea, select, input[type=text]{
+    width:100%; font-family:inherit; font-size:.92rem; color:var(--ink);
+    background:var(--porcelain); border:1px solid var(--line); border-radius:var(--radius);
+    padding:.6rem .7rem; outline:none;
+  }
+  textarea{ resize:vertical; min-height:4.2rem; }
+  select{ appearance:none; background-image:linear-gradient(45deg,transparent 50%, var(--ink-soft) 50%),linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%); background-position: calc(100% - 20px) 1.1em, calc(100% - 15px) 1.1em; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
+  textarea:focus, select:focus, input:focus{ border-color:var(--resin); box-shadow:0 0 0 3px color-mix(in srgb, var(--resin) 20%, transparent); }
+
+  .check-grid{ display:flex; flex-wrap:wrap; gap:.6rem; }
+  .check-item{ display:flex; align-items:center; gap:.4rem; font-size:.83rem; color:var(--ink); }
+  .check-item input{ accent-color:var(--resin); width:15px; height:15px; }
+
+  .slider-block{ display:flex; flex-direction:column; gap:.9rem; }
+  .slider-row .slider-lbl{ display:flex; justify-content:space-between; font-size:.78rem; color:var(--ink-soft); margin-bottom:.35rem; }
+  .slider-row .slider-lbl b{ color:var(--resin-ink); font-weight:700; }
+  .slider-row input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:18px; background:transparent; cursor:pointer; }
+  .slider-row input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--line); border-radius:2px; }
+  .slider-row input[type=range]::-moz-range-track{ height:3px; background:var(--line); border-radius:2px; }
+  .slider-row input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:15px; height:15px; margin-top:-6px; background:var(--resin); border:2px solid var(--panel); border-radius:50%; box-shadow:0 0 0 1px var(--resin); }
+  .slider-row input[type=range]::-moz-range-thumb{ width:15px; height:15px; background:var(--resin); border:2px solid var(--panel); border-radius:50%; box-shadow:0 0 0 1px var(--resin); }
+
+  .section-title{ font-size:1.02rem; font-weight:700; margin-bottom:.15rem; }
+  .section-num{ color:var(--resin); font-variant-numeric:tabular-nums; margin-right:.4rem; }
+
+  .output-panel{ position:sticky; top:1.25rem; display:flex; flex-direction:column; gap:1rem; }
+  .switch-row{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:.6rem; box-shadow:var(--shadow); }
+  .switch{ display:flex; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--porcelain); }
+  .switch button{ border:none; background:transparent; padding:.4rem .85rem; border-radius:999px; font-size:.8rem; font-weight:700; color:var(--ink-soft); cursor:pointer; }
+  .switch button[aria-pressed="true"]{ background:var(--resin); color:#fff; }
+  .mode-note{ font-size:.72rem; color:var(--ink-soft); }
+
+  .mj-params{ display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+  .mj-params label{ font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); display:block; margin-bottom:.25rem; }
+
+  .output-card{ background:var(--ink); color:var(--porcelain); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+  :root[data-theme="dark"] .output-card{ background:#0f0c11; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .output-card{ background:#0f0c11; } }
+  .output-head{ display:flex; justify-content:space-between; align-items:center; padding:.7rem .9rem; border-bottom:1px solid rgba(255,255,255,.12); }
+  .output-head span{ font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:#cabfae; }
+  .copy-btn{ background:var(--resin); color:#fff; border:none; border-radius:var(--radius); padding:.4rem .75rem; font-size:.75rem; font-weight:700; cursor:pointer; }
+  .copy-btn:active{ transform:translateY(1px); }
+  #output{ margin:0; padding:1rem .95rem 1.15rem; white-space:pre-wrap; word-break:break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.83rem; line-height:1.6; color:#f1e8d8; user-select:text; cursor:text; }
+
+  .safety-note{ font-size:.74rem; color:var(--ink-soft); border-left:2px solid var(--teal); padding-left:.6rem; }
+
+  footer{ max-width:1080px; margin:0 auto; padding:0 1.5rem 3rem; color:var(--ink-soft); font-size:.78rem; }
+</style>
+
+<div class="band">
+  <div class="band-inner">
+    <span class="eyebrow">Generator promptów · NanoBanana Pro / Midjourney</span>
+    <h1>Prompt Studio — figurki pin-up</h1>
+    <p>Buduj prompty do malowanych figurek żywicznych w stylu pin-up (garage kit) — pozowane, w klimacie retro glamour, kobiety i mężczyźni. Ustaw parametry po lewej, prompt aktualizuje się na żywo po prawej.</p>
+  </div>
+</div>
+
+<main>
+  <div class="presets" id="presets">
+    <button class="preset-btn" data-preset="w-classic">Wczytaj: Pin-up retro — kobieta</button>
+    <button class="preset-btn" data-preset="m-military">Wczytaj: Pin-up wojskowy — mężczyzna</button>
+    <button class="preset-btn" data-preset="m-garage">Wczytaj: Mechanik pin-up — mężczyzna</button>
+    <button class="preset-btn" data-preset="duo-diner">Wczytaj: Duet — retro diner</button>
+    <button class="preset-btn" id="shuffle">🎲 Losuj kombinację</button>
+  </div>
+
+  <div class="layout">
+    <div class="stack">
+
+      <div class="card stack">
+        <div>
+          <div class="section-title"><span class="section-num">01</span>Postać</div>
+          <p class="field-hint">Wybierz typ i opisz postać własnymi słowami — wygląd, fryzurę, charakter.</p>
+        </div>
+        <div class="chip-row" id="genderChips">
+          <button class="chip" data-gender="kobieta" aria-pressed="true">Kobieta</button>
+          <button class="chip" data-gender="mężczyzna" aria-pressed="false">Mężczyzna</button>
+          <button class="chip" data-gender="duet" aria-pressed="false">Duet</button>
+        </div>
+        <div>
+          <label class="field-label" for="charDesc">Opis postaci</label>
+          <textarea id="charDesc" placeholder="e.g. woman in her thirties, freckles, bold smile"></textarea>
+          <p class="field-hint">Prompt generowany jest po angielsku (najlepszy efekt w NanoBanana Pro i Midjourney) — wpisz opis też po angielsku, trafi bezpośrednio do promptu.</p>
+        </div>
+        <div>
+          <label class="field-label" for="hairstyle">Fryzura</label>
+          <select id="hairstyle"></select>
+        </div>
+        <div>
+          <label class="field-label" for="hairColor">Kolor włosów</label>
+          <select id="hairColor">
+            <option value="" selected>— brak —</option>
+            <option value="jet black">Kruczoczarny</option>
+            <option value="chestnut brown">Kasztanowy brąz</option>
+            <option value="platinum blonde">Platynowy blond</option>
+            <option value="fiery red">Ognisty rudy</option>
+            <option value="silver-grey">Srebrnoszary</option>
+            <option value="pastel pink dyed">Pastelowy róż (farbowany)</option>
+            <option value="deep auburn">Głęboki kasztan (auburn)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="bodyType">Typ sylwetki</label>
+          <select id="bodyType"></select>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <div class="section-title"><span class="section-num">02</span>Poza — leksykon pin-up</div>
+          <p class="field-hint">Kanoniczne kadry Złotej Ery (Elvgren, Vargas, Armstrong, Mozert), usystematyzowane w 9 kategorii + editorial.</p>
+        </div>
+        <div>
+          <label class="field-label" for="poseCategory">Kategoria pozy</label>
+          <select id="poseCategory">
+            <option value="" selected>— brak —</option>
+            <option value="standing">Stojące</option>
+            <option value="seated">Siedzące</option>
+            <option value="reclining">Leżące / półleżące</option>
+            <option value="kneeling">Klęczące</option>
+            <option value="mishap">Niefortunny wypadek</option>
+            <option value="active">Sportowe / rekreacyjne</option>
+            <option value="boudoir">Buduarowe / lustrzane</option>
+            <option value="prop">Interakcja z rekwizytem</option>
+            <option value="holiday">Kalendarzowe / świąteczne</option>
+            <option value="editorial">Editorial / modelingowe</option>
+          </select>
+          <p class="field-hint" id="poseCategoryHint"></p>
+        </div>
+        <div>
+          <label class="field-label" for="pose">Poza</label>
+          <select id="pose"></select>
+        </div>
+        <div class="check-item">
+          <input type="checkbox" id="microRules" checked>
+          <label for="microRules">Dodaj klasyczne mikro-zasady pin-up (baletowa stopa, trójkąty, mimika)</label>
+        </div>
+        <div class="slider-block">
+          <div class="slider-row">
+            <div class="slider-lbl"><span>Wygięcie pleców (hiperlordoza)</span><b id="archVal">brak</b></div>
+            <input type="range" id="backArch" min="0" max="3" step="1" value="0">
+          </div>
+          <div class="slider-row">
+            <div class="slider-lbl"><span>Przechył bioder</span><b id="tiltVal">proste</b></div>
+            <input type="range" id="hipTilt" min="0" max="3" step="1" value="0">
+          </div>
+        </div>
+        <div>
+          <div class="field-label" style="margin-top:.2rem;">Pozycja kończyn (opcjonalnie — dopina się do bazowej pozy)</div>
+          <p class="field-hint">Ustawienie ręki lub nogi <strong>zastępuje</strong> domyślny opis tej kończyny z wybranej pozy (nie dokleja się obok niego) — więc nie powstaje sprzeczność w promptcie. Zostaw „bazowa poza", żeby zachować oryginalny opis z leksykonu.</p>
+        </div>
+        <div class="limb-grid">
+          <div>
+            <label class="field-label" for="armR">Prawa ręka</label>
+            <select id="armR"></select>
+          </div>
+          <div>
+            <label class="field-label" for="armL">Lewa ręka</label>
+            <select id="armL"></select>
+          </div>
+          <div>
+            <label class="field-label" for="handR">Prawa dłoń</label>
+            <select id="handR"></select>
+          </div>
+          <div>
+            <label class="field-label" for="handL">Lewa dłoń</label>
+            <select id="handL"></select>
+          </div>
+          <div>
+            <label class="field-label" for="legR">Prawa noga</label>
+            <select id="legR"></select>
+          </div>
+          <div>
+            <label class="field-label" for="legL">Lewa noga</label>
+            <select id="legL"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-title"><span class="section-num">03</span>Epoka i styl</div>
+        <div>
+          <label class="field-label" for="epoch">Epoka</label>
+          <select id="epoch">
+            <option value="" selected>— brak —</option>
+            <option value="1940s wartime pin-up era, USO calendar culture">Lata 40. (wojenna)</option>
+            <option value="1950s rock 'n' roll diner era styling">Lata 50. (diner)</option>
+            <option value="1960s space-age mod era styling">Lata 60. (space age)</option>
+            <option value="1970s disco and retro-futurism styling">Lata 70. (disco)</option>
+            <option value="1980s neon retro-futurism styling">Lata 80. (neon)</option>
+            <option value="modern-day retro revival styling">Współczesna</option>
+            <option value="Victorian-era steampunk styling">Steampunk (wiktoriański)</option>
+            <option value="neo-noir cyberpunk styling">Cyberpunk</option>
+          </select>
+          <p class="field-hint">Wybierz epokę zanim dobierzesz strój niżej — filtry „era" w sekcji ubioru dopasują się do tego wyboru.</p>
+        </div>
+        <div>
+          <label class="field-label" for="style">Styl artystyczny</label>
+          <select id="style">
+            <option value="" selected>— brak —</option>
+            <option value="hyper-realistic photographic sculpting style, true-to-life proportions">Fotorealistyczna</option>
+            <option value="anime-influenced sculpting style, expressive stylized proportions">Anime</option>
+            <option value="chibi / super-deformed proportions, oversized head">Chibi / SD</option>
+            <option value="classic American pin-up illustration paint style, painterly cel shading">Ilustracja pin-up (Vargas)</option>
+            <option value="comic-book pop-art paint style with bold outlines and halftone shading">Komiksowy pop-art</option>
+            <option value="art-deco poster color palette and stylized silhouette">Art déco</option>
+          </select>
+        </div>
+        <div class="check-item" id="forceRealismRow">
+          <input type="checkbox" id="forceRealism">
+          <label for="forceRealism">Wymuś fotorealizm (mniej malarskiej/ilustracyjnej stylizacji MJ)</label>
+        </div>
+        <p class="field-hint">Midjourney domyślnie dokłada własny, malarski „house style" — ta opcja dopisuje sygnały fotograficzne i wyklucza ilustrację/render, żeby wynik trzymał się prawdziwego zdjęcia produktowego. Działa tylko przy stylu „Fotorealistyczna" — dla Anime/Chibi/Ilustracji/Pop-artu jest automatycznie wyłączana, bo tam malarska stylizacja jest celem.</p>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <div class="section-title"><span class="section-num">04</span>Styl ubierania (subkultura)</div>
+          <p class="field-hint">Niezależne od epoki — działa jak drugi filtr w sekcji ubioru poniżej (przycisk „○ styl" przy każdej części) i dopisuje się do promptu jako osobny opis estetyki.</p>
+        </div>
+        <div class="chip-row" id="fashionStyleChips">
+          <button class="chip" data-value="" aria-pressed="true">Dowolny / mieszany</button>
+          <button class="chip" data-value="goth" aria-pressed="false">Goth</button>
+          <button class="chip" data-value="punk" aria-pressed="false">Punk</button>
+          <button class="chip" data-value="rockabilly" aria-pressed="false">Rockabilly</button>
+          <button class="chip" data-value="grunge" aria-pressed="false">Grunge</button>
+          <button class="chip" data-value="biker" aria-pressed="false">Biker / rocker</button>
+          <button class="chip" data-value="lolita" aria-pressed="false">Gothic Lolita</button>
+          <button class="chip" data-value="preppy" aria-pressed="false">Preppy</button>
+          <button class="chip" data-value="boho" aria-pressed="false">Boho / hippie</button>
+          <button class="chip" data-value="y2k" aria-pressed="false">Y2K</button>
+        </div>
+        <p class="field-hint" id="fashionStyleHint">Bez ograniczeń stylistycznych — pełna, mieszana lista ubrań.</p>
+        <select id="fashionStyle" style="display:none;">
+          <option value="" selected>— dowolny / mieszany —</option>
+          <option value="goth">Goth</option>
+          <option value="punk">Punk</option>
+          <option value="rockabilly">Rockabilly</option>
+          <option value="grunge">Grunge</option>
+          <option value="biker">Biker / rocker</option>
+          <option value="lolita">Gothic Lolita</option>
+          <option value="preppy">Preppy</option>
+          <option value="boho">Boho / hippie</option>
+          <option value="y2k">Y2K</option>
+        </select>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <div class="section-title"><span class="section-num">05</span>Strój — części (od stóp do głów)</div>
+          <p class="field-hint">Przyciski „○ era" i „○ styl" przy każdej części włączają filtr niezależnie: era patrzy na wybór w sekcji 03, styl na wybraną subkulturę z sekcji 04. Można włączyć oba naraz (pozycja musi pasować do obu) albo żaden. Wyłącz w dowolnej chwili, żeby wrócić do pełnej listy.</p>
+        </div>
+        <div id="clothingSlots" class="stack">
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitHead" style="margin-bottom:0;">Głowa / nakrycie</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitHead" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitHead" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitHead"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitFace" style="margin-bottom:0;">Twarz / oczy</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitFace" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitFace" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitFace"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitNeck" style="margin-bottom:0;">Szyja / ramiona</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitNeck" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitNeck" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitNeck"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitTop" style="margin-bottom:0;">Góra</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitTop" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitTop" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitTop"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitWaist" style="margin-bottom:0;">Pas</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitWaist" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitWaist" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitWaist"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitBottom" style="margin-bottom:0;">Dół</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitBottom" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitBottom" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitBottom"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitArms" style="margin-bottom:0;">Ręce</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitArms" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitArms" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitArms"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitLegs" style="margin-bottom:0;">Nogi</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitLegs" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitLegs" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitLegs"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitShoes" style="margin-bottom:0;">Buty</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitShoes" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitShoes" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitShoes"></select>
+          </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+              <label class="field-label" for="outfitOuter" style="margin-bottom:0;">Warstwa wierzchnia</label>
+              <span style="display:flex; gap:.35rem;">
+                <button type="button" class="filter-btn" data-slot="outfitOuter" data-filter="era" aria-pressed="false">○ era</button>
+                <button type="button" class="filter-btn" data-slot="outfitOuter" data-filter="style" aria-pressed="false">○ styl</button>
+              </span>
+            </div>
+            <select id="outfitOuter"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-title"><span class="section-num">06</span>Materiał i wykończenie</div>
+        <div>
+          <label class="field-label" for="finish">Wykończenie figurki</label>
+          <select id="finish">
+            <option value="" selected>— brak —</option>
+            <option value="matte painted resin with visible brush strokes">Matowa malowana żywica (ślady pędzla)</option>
+            <option value="glossy resin with UV lacquer, deep light reflections">Żywica z połyskiem (lakier UV)</option>
+            <option value="unpainted matte grey resin, raw garage-kit prototype look">Matowy szary (nielakierowany)</option>
+            <option value="PVC garage-kit finish with a subtle cast texture">PVC garage kit</option>
+            <option value="bisque porcelain with a matte, chalky finish">Porcelana biskwitowa</option>
+            <option value="metallic airbrush finish with smooth color gradients">Metaliczny airbrush</option>
+          </select>
+        </div>
+        <div id="baseGroup">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+            <label class="field-label" for="base" style="margin-bottom:0;">Podstawa / postument</label>
+            <label class="check-item" style="white-space:nowrap;"><input type="checkbox" id="noBase">Bez podstawki</label>
+          </div>
+          <select id="base">
+            <option value="" selected>— brak —</option>
+            <option value="round black acrylic base with an engraved edition logo">Czarna podstawa akrylowa</option>
+            <option value="retro-style wooden pedestal">Drewniany postument retro</option>
+            <option value="illuminated LED base in pink and blue tones">Podstawa LED (neon)</option>
+            <option value="chrome pedestal in American diner style">Chromowany cokół — diner</option>
+            <option value="minimalist white museum-style base">Podstawa muzealna, biała</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-title"><span class="section-num">07</span>Kadr, światło, tło</div>
+        <div id="lightingGroup">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
+            <label class="field-label" for="lighting" style="margin-bottom:0;">Tło i oświetlenie</label>
+            <label class="check-item" style="white-space:nowrap;"><input type="checkbox" id="cleanBackdrop">Czyste tło produktowe</label>
+          </div>
+          <select id="lighting">
+            <option value="" selected>— brak —</option>
+            <option value="white studio cyclorama backdrop, soft diffused light">Białe studio (cyklorama)</option>
+            <option value="neon-lit retro diner at night, pink and blue glow">Neonowy diner nocą</option>
+            <option value="dramatic side rim lighting against a black background">Rim light na czerni</option>
+            <option value="warm golden-hour light on a beach backdrop">Złota godzina, plaża</option>
+            <option value="illuminated collector's display case in a figure shop">Gablota kolekcjonerska</option>
+          </select>
+          <p class="field-hint">„Czyste tło" wymusza płaskie, neutralne tło studyjne — przydatne jako referencja do dalszej obróbki / druku 3D.</p>
+        </div>
+        <div>
+          <label class="field-label" for="camera">Obiektyw / ujęcie</label>
+          <select id="camera">
+            <option value="" selected>— brak —</option>
+            <option value="85mm lens, shallow depth of field f/2.8">85mm, f/2.8</option>
+            <option value="macro shot, sharp detail on the paint and resin texture">Makro na fakturze</option>
+            <option value="low angle, heroic perspective">Niski kąt (heroiczny)</option>
+            <option value="classic straight-on product photography">Fotografia produktowa</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="prop">Rekwizyt w dłoniach (opcjonalnie)</label>
+          <select id="prop">
+            <option value="">— brak —</option>
+            <option value="holding a martini glass with an olive garnish">Kieliszek martini</option>
+            <option value="holding a single long-stemmed red rose">Czerwona róża</option>
+            <option value="holding a vintage transistor radio">Retro radio</option>
+            <option value="holding an acoustic guitar">Gitara akustyczna</option>
+            <option value="holding a classic motorcycle helmet under one arm">Kask motocyklowy</option>
+            <option value="a feather boa draped over the shoulders">Boa z piór</option>
+            <option value="holding an open parasol">Parasolka</option>
+            <option value="holding a vintage film camera">Aparat filmowy vintage</option>
+            <option value="holding a chrome wrench">Chromowany klucz</option>
+            <option value="holding a cigarette holder">Cygarniczka</option>
+            <option value="hands empty, deliberately no props">Puste dłonie (świadomie)</option>
+          </select>
+          <input type="text" id="propText" placeholder="własny rekwizyt, np. holding a vintage camera" style="margin-top:.5rem;">
+        </div>
+        <div>
+          <label class="field-label">Znaczniki kolekcjonerskie</label>
+          <div class="check-grid" id="markers">
+            <label class="check-item"><input type="checkbox" value="1/7 scale, commercial collectible figure" checked>Skala 1/7</label>
+            <label class="check-item"><input type="checkbox" value="an open collector's box visible in the background">W otwartym pudełku</label>
+            <label class="check-item"><input type="checkbox" value="placed on a desk next to a laptop, lifestyle shot">Na biurku (lifestyle)</label>
+            <label class="check-item"><input type="checkbox" value="limited edition number plaque">Plakietka edycji limitowanej</label>
+          </div>
+        </div>
+      </div>
+
+      <p class="safety-note">Prompty celują w klimat retro glamour / cheesecake, jak w komercyjnych statuetkach kolekcjonerskich. Kategoria „Editorial / modelingowe" daje bardziej odważne, editorialowe pozy — słownictwo jest dobrane tak, by omijać typowe wyzwalacze filtra Midjourney (moderacja MJ liczy łączny „sygnał" z całego promptu, nie pojedyncze słowa — unikamy m.in. „sultry/sensual/nudity/NSFW", bo ich obecność, nawet w negatywach, potrafi podnieść wynik moderacji). Mimo to bardzo mocne kombinacje mogą wciąż zostać odrzucone — w takim wypadku złagódź jeden z elementów i spróbuj ponownie.</p>
+      <p class="safety-note">O trzech nogach i dziwnych pozach: `--no` w Midjourney działa dobrze na wykluczanie stylów/obiektów, ale jest znany z tego, że słabo radzi sobie z błędami anatomicznymi — to twardy limit modelu, nie coś, co negatyw naprawi. Dlatego prompt zawsze dopisuje na starcie pozytywną „kotwicę anatomiczną" (dokładnie 2 ręce, 2 nogi, 1 głowa) — to działa wyraźnie skuteczniej niż same negatywy.</p>
+      <p class="safety-note">O wyrenderowanym/malarskim „looku": słowo „figurine/statue" samo w sobie ciągnie MJ w stronę ZBrush/Blender/game-art renderów. „Wymuś fotorealizm" jawnie wyklucza te style i wzmacnia sygnał prawdziwej fotografii produktowej.</p>
+    </div>
+
+    <div class="output-panel">
+      <div class="switch-row">
+        <div class="switch" id="modeSwitch">
+          <button data-mode="nanobanana" aria-pressed="true">NanoBanana Pro</button>
+          <button data-mode="midjourney" aria-pressed="false">Midjourney</button>
+        </div>
+        <span class="mode-note">przełącz format promptu</span>
+      </div>
+
+      <div class="card stack" id="mjParamsCard" style="display:none;">
+        <div class="section-title" style="font-size:.85rem;">Parametry Midjourney</div>
+        <div class="mj-params">
+          <div>
+            <label for="mjAr">--ar</label>
+            <select id="mjAr">
+              <option value="2:3" selected>2:3</option>
+              <option value="1:1">1:1</option>
+              <option value="3:4">3:4</option>
+              <option value="4:5">4:5</option>
+            </select>
+          </div>
+          <div>
+            <label for="mjStylize">--stylize</label>
+            <select id="mjStylize">
+              <option>50</option>
+              <option selected>100</option>
+              <option>250</option>
+              <option>500</option>
+              <option>750</option>
+            </select>
+          </div>
+          <div>
+            <label for="mjVersion">--v</label>
+            <select id="mjVersion">
+              <option selected>6.1</option>
+              <option>6</option>
+              <option>niji 6</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="output-card">
+        <div class="output-head">
+          <span id="outputLabel">Prompt — NanoBanana Pro</span>
+          <button class="copy-btn" id="copyBtn">Kopiuj</button>
+        </div>
+        <pre id="output"></pre>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Wygenerowane lokalnie w przeglądarce — żadne dane nie są wysyłane na zewnątrz.</footer>
+
+<script>
+(function(){
+  var POSE_CATEGORY_HINTS = {
+    '': 'Wybierz kategorię, aby zobaczyć dostępne pozy.',
+    standing: 'Maksymalne wydłużenie sylwetki i linii bioder — unikanie płaskiego stania przodem do widza.',
+    seated: 'Plecy napięte, nogi ułożone tak, by optycznie wydłużyć linię ciała.',
+    reclining: 'Sceny buduarowe i plażowe — półleżenie z wygiętym tułowiem.',
+    kneeling: 'Skrócona sylwetka w pionie, zwarte trójkątne kompozycje.',
+    mishap: 'Poza jako reakcja na niespodziewany, niewinny wypadek — fundament narracji pin-up.',
+    active: 'Naturalny pretekst do strojów kąpielowych i dynamicznego ruchu.',
+    boudoir: 'Intymne, domowe kadry wokół rytuałów piękna i garderoby.',
+    prop: 'Rekwizyt wymusza konkretną mechanikę ruchu ciała, nie jest tylko tłem.',
+    holiday: 'Kompozycje kalendarzowe osadzone w porach roku i świętach.',
+    editorial: 'Bardziej odważne, editorialowe pozy w stylu sesji modowej — nadal bez jawnej nagości.'
+  };
+
+  // Each entry is [scene, defaultArms, defaultLegs, label]. scene = staging/gaze/narrative core
+  // that never conflicts with limb overrides. defaultArms/defaultLegs are used ONLY when the user
+  // hasn't set an explicit arm/leg override below — an override fully replaces the matching default
+  // instead of being appended next to it, so the two can never contradict each other in one prompt.
+  var POSES = {
+    standing: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["standing with her back or deep profile to camera, torso twisted sharply toward the lens, the hip pushed up and out", "", "one knee bent with the heel lifted (heel pop)", "Cheesecake — spojrzenie przez ramię"],
+        ["standing in a gust of wind, skirt billowing upward, a joyfully startled expression", "both hands pressing the fabric down against the thighs", "", "Windblown — podwiewana spódnica"],
+        ["standing balanced dramatically, weight fully committed to one side", "arms raised for balance", "one leg perfectly straight, the other leg bent sharply at the knee with the foot lifted high", "Flamingo — na jednej nodze"],
+        ["standing sideways against a wall, fence or tree, spine arched and the opposite hip pushed out", "leaning into the surface with one hand, elbow or the back", "", "Flamingo Leaning — oparta o ścianę"],
+        ["standing at a springy attention, chest lifted", "one hand raised in a playful salute at the cap brim, the other hand firmly on the hip", "feet in a T-stance", "Sailor Salute — zalotny salut"],
+        ["standing facing forward, the waist and shoulders counter-twisting to trace a figure-eight silhouette", "", "weight on one leg, that hip pushed far out to the side", "Figure Eight — klasyczna klepsydra"],
+        ["standing framed in a doorway, weight on the back foot, head tilted invitingly", "one arm raised, resting on the doorframe", "", "Doorway Frame — w futrynie drzwi"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["standing with a deep three-quarter turn away from camera, glancing back over the shoulder", "arms crossed over the chest", "weight on the back leg", "Spojrzenie przez ramię"],
+        ["standing in a gust of wind, an open jacket or coat billowing back, a confident half-smile", "one hand catching a hat", "", "Windswept"],
+        ["standing sideways against a wall or motorcycle, chin tilted down", "arms crossed", "one foot kicked up and braced behind him", "Flamingo Lean — oparty o ścianę"],
+        ["standing at a crisp, playful attention, chest lifted", "one hand raised in a salute at the cap brim, the other on the hip", "feet in a wide T-stance", "Sailor Salute — zalotny salut"],
+        ["standing three-quarter to camera, a confident smirk", "a jacket hooked over one shoulder with two fingers", "", "Jacket Over Shoulder — marynarka na ramieniu"],
+        ["standing relaxed, shoulders back, an easy confident smile", "both hands tucked casually into pockets", "ankles crossed", "Hands in Pockets — ręce w kieszeniach"]
+      ]
+    },
+    seated: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["seated on the very edge of a chair, table or crate, back perfectly straight", "", "legs extended far forward at an angle, feet en pointe on the toes", "Edge of the Chair — na skraju krzesła"],
+        ["seated on a raised surface", "one hand adjusting a cuff or stocking seam", "legs crossed, the top knee extended toward the camera", "Leg Cross — klasyczny krzyżak"],
+        ["kneeling on a sofa or armchair seat, torso turned three-quarters toward camera", "hands resting on the backrest", "sitting back on the heels", "Kneeling Bench — klęczenie na siedzisku"],
+        ["seated backwards on a chair, chin resting on crossed arms over the backrest", "arms crossed and resting on the backrest", "legs apart, straddling the seat", "Chair Straddle — okrakiem na krześle"],
+        ["seated sideways on a piano bench, torso twisted toward camera", "one hand trailing along the keys", "ankles crossed elegantly", "Piano Bench — bok fortepianu"],
+        ["perched on a windowsill, one shoulder against the frame", "", "one leg tucked underneath, the other dangling", "Windowsill Perch — na parapecie"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["seated on the edge of a workbench, crate or car bumper, back straight", "forearms resting on the opposite knee", "one leg extended forward", "Edge of the Seat — na skraju"],
+        ["seated on a raised surface, a direct confident gaze", "an arm draped along the backrest", "one ankle crossed over the opposite knee", "Leg Cross Power"],
+        ["seated backwards on a chair", "arms folded over the top of the backrest, chin resting on the forearms", "", "Backwards Chair"],
+        ["seated at a piano bench, half-turned toward camera, a relaxed smile", "one hand resting on the keys", "", "Piano Bench — przy fortepianie"],
+        ["seated on a staircase step, forearms resting loosely", "", "one leg extended down a step, the other bent", "Stair Sit — na schodach"]
+      ]
+    },
+    reclining: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["reclining on one side", "propped up on an elbow or forearm, the other hand on the hip or playing with a strand of hair", "legs together and bent, lifted slightly", "Mermaid — syrena na boku"],
+        ["reclining on the back on a chaise longue with the torso twisted toward camera, head tilted back against cushions, throat exposed", "", "one leg straight and the other bent and raised", "Hollywood Recline — buduarowy klasyk"],
+        ["lying flat on the stomach", "chin resting on the hands or propped on the elbows", "knees bent at a right angle, feet kicked up playfully in the air", "Stomach Lift — dziewczęce wierzganie"],
+        ["reclining on the back, face tilted up as if toward the sun", "propped up on both straight arms behind", "knees bent and spread asymmetrically", "Sunbather — plażowiczka"],
+        ["reclining across a chaise longue at a diagonal, torso arched", "one arm draped overhead", "legs extended and crossed at the ankle", "Chaise Twist — po skosie na szezlongu"],
+        ["reclining in a hammock, head tipped back, laughing", "", "one leg hooked over the edge", "Hammock Sway — w hamaku"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["reclining on one side", "propped on an elbow, the free hand resting along the torso", "legs stacked and slightly bent", "Reclining Lean"],
+        ["reclining on the back on a chaise or sofa, torso turned toward camera", "one arm behind the head", "one knee raised", "Hollywood Recline"],
+        ["reclining on the back, face tilted up", "propped on both straight arms", "one knee bent, ankles crossed", "Sunbather — plażowicz"],
+        ["reclining on a poolside lounger, sunglasses pushed up, a relaxed smile", "one arm behind the head", "ankles crossed", "Poolside Lounge — leżak przy basenie"],
+        ["reclining against a stacked hay bale, hat tipped low", "", "one knee bent, boot propped up", "Hay Bale Recline — na balu siana"]
+      ]
+    },
+    kneeling: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["kneeling on both knees facing camera, hips lifted off the heels, spine arched", "arms raised overhead adjusting the hair or a hat", "", "Double Kneel — symetryczny klęk"],
+        ["kneeling with dynamic working-pose energy", "", "one knee down, the other leg stepped out to the side or front, foot planted firmly on the ground", "Asymmetrical Kneel — klęk asymetryczny"],
+        ["kneeling sideways to camera with only the face and shoulders turned toward the lens, an unbroken line from knee through thigh to hip and waist", "", "", "Diagonal Kneel — klęk ukośny"],
+        ["kneeling upright with a serene, playful expression", "hands clasped loosely in front", "", "Prayer Kneel — klęk z dłońmi splecionymi"],
+        ["kneeling in the sand, sun-kissed and laughing", "hands pressed into the sand for balance", "", "Beach Kneel — klęcząca na plaży"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["kneeling on one knee, a focused expression", "forearm resting on the raised thigh, tools or gear in hand", "", "Working Kneel"],
+        ["kneeling sideways to camera, only the shoulders and face turned toward the lens, an unbroken line from knee through torso", "", "", "Diagonal Kneel"],
+        ["kneeling on one knee, presenting something with a warm, earnest expression", "one hand extended forward, offering", "", "Proposal Kneel — klęk z gestem ofiarowania"],
+        ["kneeling beside a campfire, tending the flames", "one hand reaching toward the fire", "", "Campfire Kneel — przy ognisku"]
+      ]
+    },
+    mishap: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["a small dog or kitten tugging playfully at the hem of her skirt, an expression of mock shock", "one hand shielding the exposed thigh, the other wagging a scolding finger", "", "Puppy Tug — zwierzak psotnik"],
+        ["caught mid-step, skirt snagged on a fence nail or branch, torso twisted back to assess the damage", "", "one leg lifted", "Fence Snag — haczyk na płocie"],
+        ["bending down to pick up spilled apples or dropped keys, back kept straight, hips pushed back", "the other hand holding the neckline in place", "one knee bent", "Dropped Item — pochylenie po zgubę"],
+        ["a gust of wind turning her umbrella inside out overhead, torso blown back", "held with both hands", "one foot lifted off the ground", "Umbrella Inversion — walka z żywiołem"],
+        ["caught by a garden sprinkler switching on unexpectedly, shrieking with laughter", "one hand shielding the face", "one leg lifted away from the spray", "Sprinkler Surprise — niespodziewany zraszacz"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["caught mid-stumble on a wet dock or icy step, a startled grin", "arms thrown out for balance", "", "Slipping Grip"],
+        ["a jacket sleeve caught on a fence nail or hook mid-stride, torso twisted back to check the damage", "", "", "Snagged Jacket"],
+        ["crouching to catch tools spilling from a dropped toolbox, weight braced forward", "", "one knee bent", "Dropped Toolbox"],
+        ["grocery bags splitting open mid-stride, a comic scramble to catch the contents", "both arms scrambling to catch falling items", "", "Overloaded Grocery Bags — pękające siatki"]
+      ]
+    },
+    active: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["mid-stride on a tennis court, racket swung back, skirt flaring", "one arm swung back with a racket", "lunging forward on the front leg", "Tennis Swing — zamach rakietą"],
+        ["riding a bicycle, hair streaming back, skirt caught by the wind", "both hands loosely on the handlebars", "one leg extended mid-pedal", "Bicycle Breeze — na rowerze"],
+        ["perched on a surfboard or diving board, toes curled over the edge", "arms out for balance", "weight forward on the balls of the feet", "Diving Board — na trampolinie"],
+        ["mid-jump over a puddle or low hurdle, skirt and hair caught in motion", "arms swept back for momentum", "legs scissored mid-air", "Playful Leap — skok w locie"],
+        ["bowling, arm swung forward after releasing the ball, a triumphant grin", "one arm extended forward after the release", "lunging on the front leg", "Bowling Follow-through"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["mid-swing on a golf course, club follow-through, a confident grin", "both hands gripping a club in full follow-through", "weight shifted onto the front leg", "Golf Follow-through"],
+        ["sprinting along a beach, spray kicked up behind", "arms pumping", "mid-stride, one knee driven high", "Beach Sprint"],
+        ["leaning into a motorcycle, about to kick-start it, jacket collar up", "one hand on the throttle, the other bracing the seat", "one foot on the kickstarter", "Motorcycle Kick-start"],
+        ["mid-dive off a boat or dock, arms stretched ahead", "arms stretched forward, hands together", "legs trailing straight behind", "Dive Launch"]
+      ]
+    },
+    boudoir: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["seated at a vanity mirror, applying lipstick, caught in a candid reflection", "one hand holding a lipstick up to the mirror", "ankles crossed under the vanity stool", "Vanity Mirror — przy toaletce"],
+        ["adjusting a stocking seam with one foot propped on a low stool", "both hands smoothing the stocking seam", "one leg extended onto the stool", "Stocking Seam — poprawianie pończochy"],
+        ["wrapped in a silk robe that's slipping off one shoulder, caught mid-turn toward the camera", "one hand catching the slipping robe at the shoulder", "", "Robe Slip — zsuwający się szlafrok"],
+        ["brushing out long hair in front of a mirror, head tilted back slightly", "one arm raised, brush mid-stroke through the hair", "", "Hairbrush Moment — szczotkowanie włosów"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["adjusting a tie or collar in front of a mirror, a confident half-smile", "both hands at the collar, mid-adjustment", "", "Mirror Collar Fix"],
+        ["shaving at a vintage sink, a towel slung over one shoulder, caught mid-glance at the mirror", "one hand holding a straight razor near the jaw", "", "Morning Shave"],
+        ["lacing up boots seated on the edge of a bed, shirt still unbuttoned", "both hands at the bootlaces", "one foot propped on the knee", "Lacing Boots"]
+      ]
+    },
+    prop: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["leaning over a jukebox, selecting a record, hips swayed to one side", "one hand hovering over the selector buttons", "", "Jukebox Pick — wybór płyty"],
+        ["perched on top of a vintage car hood, legs crossed at the ankle", "one hand resting on the hood ornament", "legs crossed and extended along the hood", "Car Hood Perch — na masce auta"],
+        ["holding an oversized beach ball overhead, laughing", "both arms raised, holding the ball overhead", "one leg kicked back playfully", "Beach Ball Toss"],
+        ["leaning on a vintage gas pump, sunglasses pushed up, a playful smirk", "one elbow resting on the pump handle", "ankles crossed", "Gas Pump Lean"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["leaning under the open hood of a classic car, wrench in hand, grease-smudged", "one hand gripping a wrench, reaching into the engine bay", "one foot braced on the bumper", "Under the Hood"],
+        ["strumming an acoustic guitar seated on a crate, head tilted toward the strings", "both hands on the guitar, mid-strum", "one foot tapping, heel lifted", "Guitar Crate Sit"],
+        ["leaning against a jukebox, arms crossed, a cool half-smile", "arms crossed over the chest", "ankles crossed", "Jukebox Lean"]
+      ]
+    },
+    holiday: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["wrapped loosely in string lights, one hand holding a glass ornament up to admire it", "one hand holding an ornament aloft, the other adjusting the string lights", "", "Ornament Admire — choinkowa ozdoba"],
+        ["seated on a pile of wrapped gifts, legs crossed, a bow stuck playfully in her hair", "one hand holding a ribbon bow", "legs crossed at the knee", "Gift Pile Sit — na stosie prezentów"],
+        ["caught mid-snowball-throw, bundled in a knit sweater, laughing", "one arm cocked back mid-throw, the other shielding the face", "lunging on the front leg", "Snowball Throw"],
+        ["seated on a picnic blanket at a summer barbecue, a slice of watermelon in hand", "one hand holding a watermelon slice near the mouth", "legs tucked to one side", "Summer Picnic — na kocu piknikowym"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["carrying a decorated Christmas tree over one shoulder, a hearty grin", "one arm braced up, steadying the tree over the shoulder", "lunging forward slightly under the weight", "Tree Carry"],
+        ["grilling at a summer barbecue, tongs in hand, apron dusted with flour", "one hand holding tongs over the grill", "weight shifted to one leg, relaxed stance", "Backyard Grill Master"],
+        ["caught mid-snowball-throw, bundled in a flannel-lined jacket, a competitive grin", "one arm cocked back mid-throw", "lunging on the front leg", "Snowball Throw"]
+      ]
+    },
+    editorial: {
+      "kobieta": [
+        ["", "", "", "— brak —"],
+        ["a high-fashion editorial stance, chin lifted, an unreadable, powerful gaze directly into the lens", "one hand resting lightly at the collarbone", "legs crossed at a sharp diagonal", "Editorial Power Stance"],
+        ["caught mid-stride on a runway-style walk, coat trailing behind", "one arm swinging naturally with the stride", "legs captured mid-step, long and striding", "Runway Stride"],
+        ["draped dramatically across a modernist chair, limbs arranged at deliberate angles", "one arm draped over the chair arm at an angle", "legs folded at an architectural angle", "Architectural Drape"],
+        ["a close, candid three-quarter portrait, wind catching loose strands of hair", "one hand loosely grazing the jawline", "", "Editorial Portrait — windswept"],
+        ["leaning back against a stark concrete wall, gaze cast slightly off-camera, moody editorial lighting", "arms loosely crossed low at the waist", "weight on one leg, the other crossed in front", "Moody Wall Lean"]
+      ],
+      "mężczyzna": [
+        ["", "", "", "— brak —"],
+        ["a high-fashion editorial stance, chin lifted, a confident, unreadable gaze into the lens", "one hand tucked into a coat pocket", "legs planted wide, a grounded stance", "Editorial Power Stance"],
+        ["caught mid-stride on a runway-style walk, overcoat trailing behind", "arms swinging naturally with the stride", "legs captured mid-step, long and striding", "Runway Stride"],
+        ["leaning back against a stark concrete wall, gaze cast slightly off-camera, moody editorial lighting", "arms loosely crossed over the chest", "one foot braced against the wall", "Moody Wall Lean"],
+        ["seated backwards on an industrial stool, forearms draped over the backrest, an intense stare", "forearms draped over the backrest", "legs apart, grounded", "Industrial Stool Stare"]
+      ]
+    }
+  };
+  var POSE_CATEGORY_KEYS = ['standing','seated','reclining','kneeling','mishap','active','boudoir','prop','holiday','editorial'];
+
+  var ARCH_LABELS = ['brak', 'lekkie', 'wyraźne', 'ekstremalne (hiperlordoza)'];
+  var ARCH_PHRASES = ['', 'a slight spinal arch', 'a pronounced spinal arch, chest and hips both pushed outward', 'an extreme hyperlordotic spinal arch, exaggerating the chest-to-hip curve'];
+  var TILT_LABELS = ['proste', 'lekki', 'wyraźny', 'mocny kontrapost'];
+  var TILT_PHRASES = ['', 'a slight hip tilt', 'a pronounced hip tilt, weight clearly on one leg', 'a strong contrapposto hip tilt'];
+
+  var MICRO_RULES_PHRASE = 'pointed toes with weight on the balls of the feet, a bright, confident expression with wide eyes and a delicate parted-lip smile, direct gaze at camera';
+  var ANATOMY_ANCHOR_PHRASE = 'a single figure with exactly one head, two arms and two legs, five fingers per hand, no duplicate or extra limbs';
+  var PHOTOREAL_STYLE_VALUE = 'hyper-realistic photographic sculpting style, true-to-life proportions';
+  var REALISM_BOOST_PHRASE = 'genuine photographic product capture on a real camera, real studio strobe lighting and reflections, true camera depth of field, physically accurate resin and paint micro-texture — an actual photograph of a physical object, NOT a 3D render, NOT a ZBrush or Blender sculpt render, NOT video game character art, NOT digital concept art';
+
+  var ARM_DESC = [
+    ["raised overhead", "Uniesiona nad głową"],
+    ["resting on the hip", "Oparta na biodrze"],
+    ["crossed over the chest", "Skrzyżowana na piersi"],
+    ["extended forward, reaching", "Wyciągnięta do przodu"],
+    ["draped behind the head", "Za głową"],
+    ["hanging relaxed at the side", "Swobodnie opuszczona"],
+    ["bent, hand at the chin", "Zgięta, dłoń przy brodzie"]
+  ];
+  var HAND_DESC = [
+    ["making a peace sign", "Znak pokoju"],
+    ["gently touching the collarbone", "Dotykająca obojczyka"],
+    ["holding a strand of hair", "Trzymająca kosmyk włosów"],
+    ["pointing playfully at camera", "Wskazująca na kamerę"],
+    ["resting open, palm up", "Otwarta, dłonią do góry"],
+    ["making a fist, playful mock-punch", "Zaciśnięta pięść (żartobliwie)"]
+  ];
+  var LEG_DESC = [
+    ["raised with the knee lifted high", "Uniesione kolano wysoko"],
+    ["kneeling on the ground", "Klęcząca na ziemi"],
+    ["extended with the foot pointed (heel pop)", "Wyprostowana, stopa na palcach"],
+    ["crossed in front of the other", "Skrzyżowana przed drugą"]
+  ];
+  function limbOptions(descList, side, noun){
+    var opts = [["", "— (bazowa poza) —"]];
+    descList.forEach(function(d){ opts.push([side + ' ' + noun + ' ' + d[0], d[1]]); });
+    return opts;
+  }
+
+  var OUTFIT_HEAD = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["a flower hair pin tucked into a victory rolls updo", "Kwiat we włosach (victory rolls)"],
+      ["a wide-brimmed sun hat", "Kapelusz z szerokim rondem"],
+      ["a polka-dot headscarf tied in a bow", "Chusta w kropki (kokarda)"],
+      ["a beret tilted to one side", "Beret przechylony na bok"],
+      ["a veiled vintage pillbox hat", "Kapelusik z woalką"],
+      ["cat-eye sunglasses pushed up on the head", "Okulary kocie oko"],
+      ["a chrome cyberpunk visor", "Chromowany wizjer cyberpunk"],
+      ["a lace mantilla veil", "Koronkowa mantylka"],
+      ["a newsboy cap", "Czapka newsboy"],
+      ["a baseball cap", "Czapka z daszkiem"],
+      ["a studded punk beanie", "Ćwiekowana czapka punk"],
+      ["a lace gothic lolita bonnet with ribbons", "Koronkowy czepek gothic lolita"],
+      ["butterfly hair clips", "Spinki motylki (Y2K)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["a fedora hat tilted low", "Fedora przechylona nisko"],
+      ["a flat cap", "Czapka typu flat cap"],
+      ["an aviator cap with goggles pushed up", "Czapka lotnicza z goglami"],
+      ["a sailor cap", "Czapka marynarska"],
+      ["a leather biker cap", "Skórzana czapka motocyklowa"],
+      ["aviator sunglasses", "Okulary aviator"],
+      ["a chrome tech visor", "Chromowany wizjer tech"],
+      ["a backwards baseball cap", "Czapka z daszkiem na odwrót"],
+      ["a knitted beanie", "Czapka beanie"]
+    ]
+  };
+  var OUTFIT_FACE = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["kohl-lined smoky eye makeup", "Kredka kohl (smoky eye)"],
+      ["a delicate lace masquerade eye mask", "Koronkowa maska maskaradowa"],
+      ["cat-eye winged eyeliner and bold red lipstick", "Kocie oko i czerwona szminka"],
+      ["dark gothic eye makeup with pale foundation", "Mroczny makijaż gothic, blada cera"],
+      ["glossy pink lip gloss and glitter eyeshadow", "Błyszczyk i brokat na powiekach (Y2K)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["a well-groomed stubble beard", "Zadbany zarost"],
+      ["a thin pencil moustache", "Cienki wąsik"],
+      ["dark kohl eyeliner, goth styling", "Mroczny kohl na oczach (goth)"],
+      ["a confident clean-shaven jaw", "Gładko ogolona, pewna siebie szczęka"]
+    ]
+  };
+  var OUTFIT_NECK = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["a classic pearl necklace", "Naszyjnik z pereł"],
+      ["a silk scarf tied at the neck", "Jedwabna chusta pod szyją"],
+      ["a feather boa draped over the shoulders", "Boa z piór na ramionach"],
+      ["a statement choker", "Wyrazisty choker"],
+      ["a studded leather choker", "Ćwiekowany skórzany choker (punk)"],
+      ["a velvet ribbon choker with a cameo", "Aksamitna wstążka z kamea (goth)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["a loosely knotted necktie", "Luźno zawiązany krawat"],
+      ["a bandana tied at the neck", "Bandana pod szyją"],
+      ["a thin leather cord necklace", "Cienki skórzany sznurek na szyi"],
+      ["dog tags on a chain", "Nieśmiertelniki na łańcuszku"]
+    ]
+  };
+  var OUTFIT_TOP = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["retro polka-dot bikini top", "Top w kropki (bikini)"],
+      ["structured burlesque corset bodice", "Gorset burleska"],
+      ["fitted 1950s-style blouse", "Bluzka w stylu lat 50."],
+      ["sailor-style crop top", "Krótki top marynarski"],
+      ["lace-trimmed bustier top", "Gorsecik z koronkową lamówką"],
+      ["unbuttoned plaid shirt tied at the waist", "Rozpięta koszula w kratę (zawiązana)"],
+      ["sequined halter top", "Cekinowy top na szyi (disco)"],
+      ["a cropped mechanic's coverall top, tied around the waist", "Góra kombinezonu mechanika (zawiązana)"],
+      ["a leather biker jacket worn open over a tank top", "Rozpięta skórzana kurtka motocyklowa na topie"],
+      ["a fishnet top layered over a bandeau", "Top z siatki na bandeau (punk/grunge)"],
+      ["a black velvet victorian-style blouse with a high collar", "Wiktoriańska aksamitna bluzka (goth)"],
+      ["a cropped band tee, hand-torn at the collar", "Krótka koszulka zespołu, rozdarta przy dekolcie"],
+      ["a baby-tee with a glittery graphic print", "Baby-tee z brokatowym nadrukiem (Y2K)"],
+      ["a crisp preppy polo shirt", "Elegancka koszulka polo (preppy)"],
+      ["a crocheted boho halter top", "Szydełkowy top boho"],
+      ["a metallic chrome tube top", "Metaliczny top tuba (cyberpunk)"],
+      ["a corseted victorian steampunk blouse with brass buckles", "Steampunkowa bluzka z mosiężnymi klamrami"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["an open Hawaiian shirt over a plain tee", "Rozpięta hawajska koszula na koszulce"],
+      ["a fitted military-style shirt with rolled sleeves", "Wojskowa koszula z podwiniętymi rękawami"],
+      ["a greaser-style leather jacket over a white tee", "Skórzana kurtka greasera na białej koszulce"],
+      ["mechanic's coverall top, unzipped to the chest", "Góra kombinezonu mechanika (rozpięta)"],
+      ["a tailored 1950s diner uniform shirt", "Mundurek kelnera z lat 50."],
+      ["a band tee layered under an open flannel", "Koszulka zespołu pod rozpiętą flanelą (grunge)"],
+      ["a studded leather battle vest", "Ćwiekowana skórzana kamizelka (punk)"],
+      ["a crisp preppy sweater vest over a collared shirt", "Kamizelka preppy na koszuli z kołnierzykiem"],
+      ["a victorian steampunk waistcoat with a pocket watch chain", "Steampunkowa kamizelka z dewizką"],
+      ["a sleeveless chrome tactical vest", "Metaliczny kamizelka taktyczna (cyberpunk)"]
+    ]
+  };
+  var OUTFIT_WAIST = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["a wide cinched belt", "Szeroki, ściągnięty pasek"],
+      ["a chain belt with charms", "Łańcuszkowy pasek z zawieszkami"],
+      ["a mechanic's tool belt with pouches", "Pas narzędziowy mechanika"],
+      ["a victorian corset belt", "Wiktoriański pasek-gorset"],
+      ["a studded punk belt with a large buckle", "Ćwiekowany pasek punk z dużą klamrą"],
+      ["a low-slung Y2K hip belt", "Niski pasek na biodrach (Y2K)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["a thick leather utility belt", "Gruby skórzany pas narzędziowy"],
+      ["a chrome chain wallet", "Chromowany łańcuch do portfela (biker)"],
+      ["a military webbing belt", "Wojskowy pas z taśmy"]
+    ]
+  };
+  var OUTFIT_BOTTOM = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["high-waisted polka-dot swim bottoms", "Dół w kropki (wysoki stan)"],
+      ["flared 1950s circle skirt", "Rozkloszowana spódnica lata 50."],
+      ["fitted pencil skirt", "Obcisła spódnica ołówkowa"],
+      ["lace-trimmed high-waisted briefs", "Koronkowe figi (wysoki stan)"],
+      ["denim shorts", "Jeansowe szorty"],
+      ["mechanic's overalls, bottom half", "Spodnie od kombinezonu mechanika"],
+      ["a poofy gothic lolita petticoat skirt", "Koronkowa spódnica gothic lolita"],
+      ["ripped fishnet-layered mini skirt", "Mini spódniczka z podartą siatką (punk)"],
+      ["high-waisted plaid pleated skirt, grunge style", "Spódniczka w kratę, plisowana (grunge)"],
+      ["low-rise flared denim jeans", "Jeansy z nisko osadzonym pasem (Y2K)"],
+      ["a flowing boho maxi skirt", "Zwiewna maxi spódnica boho"],
+      ["a tartan pleated preppy skirt", "Plisowana spódnica w kratę (preppy)"],
+      ["a victorian steampunk bustle skirt", "Steampunkowa spódnica z turniurą"],
+      ["metallic cyberpunk cargo pants", "Metaliczne spodnie bojówki (cyberpunk)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["high-waisted swim trunks", "Spodenki kąpielowe (wysoki stan)"],
+      ["cuffed denim jeans", "Jeansy z podwiniętymi nogawkami"],
+      ["mechanic's overalls, bottom half", "Spodnie od kombinezonu mechanika"],
+      ["tailored military trousers", "Wojskowe spodnie munduru"],
+      ["ripped black punk jeans with safety pins", "Podarte czarne jeansy punk z agrafkami"],
+      ["faded grunge-wash straight jeans", "Spłowiałe jeansy grunge"],
+      ["tailored khaki preppy chinos", "Eleganckie chinosy khaki (preppy)"],
+      ["victorian steampunk trousers with suspenders", "Steampunkowe spodnie z szelkami"],
+      ["cargo pants with chrome buckles", "Spodnie bojówki z chromowanymi klamrami (cyberpunk)"]
+    ]
+  };
+  var OUTFIT_ARMS = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["long satin opera gloves", "Długie satynowe rękawiczki"],
+      ["bare arms, no gloves", "Gołe ramiona"],
+      ["fingerless lace gloves", "Koronkowe rękawiczki bez palców"],
+      ["rolled-up sleeves", "Podwinięte rękawy"],
+      ["leather driving gloves", "Skórzane rękawiczki"],
+      ["fishnet arm sleeves", "Rękawy z siatki (punk/grunge)"],
+      ["studded leather arm cuffs", "Ćwiekowane skórzane opaski na ramię"],
+      ["lace-trimmed arm warmers", "Koronkowe ocieplacze na ramiona (lolita)"],
+      ["a tennis wristband on each wrist", "Opaski frotte na nadgarstkach (Y2K)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["rolled-up sleeves, forearms exposed", "Podwinięte rękawy, odsłonięte przedramiona"],
+      ["leather fingerless gloves", "Skórzane rękawiczki bez palców"],
+      ["a leather bracer on one forearm", "Skórzany napierśnik na przedramieniu"],
+      ["a tattoo sleeve visible on one arm", "Widoczny tatuaż-rękaw na ramieniu"],
+      ["studded leather wristbands", "Ćwiekowane skórzane opaski na nadgarstki (punk)"]
+    ]
+  };
+  var OUTFIT_LEGS = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["sheer stockings with a garter belt", "Cieniutkie pończochy z podwiązkami"],
+      ["fishnet stockings", "Pończochy w kratkę (fishnet)"],
+      ["bare legs", "Gołe nogi"],
+      ["thigh-high socks", "Podkolanówki za kolano"],
+      ["opaque tights", "Kryjące rajstopy"],
+      ["black ripped fishnet tights", "Czarne podarte rajstopy fishnet (punk)"],
+      ["lace-trimmed white knee socks", "Koronkowe białe podkolanówki (lolita)"],
+      ["striped thigh-high socks", "Pasiaste podkolanówki za kolano (y2k/grunge)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["bare legs, rolled cuffs", "Gołe nogi, podwinięte nogawki"],
+      ["plain crew socks", "Zwykłe skarpety"],
+      ["combat-style shin guards", "Osłony na golenie w stylu militarnym"]
+    ]
+  };
+  var OUTFIT_SHOES = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["classic pin-up peep-toe heels", "Szpilki peep-toe (klasyk pin-up)"],
+      ["platform heels", "Szpilki na platformie"],
+      ["saddle shoes", "Buty typu saddle shoes"],
+      ["strappy stiletto sandals", "Sandałki na szpilce"],
+      ["retro ankle boots", "Retro botki"],
+      ["chunky platform combat boots", "Ciężkie buty platformowe (goth/punk/grunge)"],
+      ["round-toed gothic lolita mary janes", "Lolitkowe buciki mary jane (gothic lolita)"],
+      ["chunky sneakers with platform soles", "Grube sneakersy na platformie (y2k)"],
+      ["woven espadrille sandals", "Plecione espadryle (boho)"],
+      ["classic penny loafers", "Klasyczne mokasyny penny loafers (preppy)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["two-tone saddle shoes", "Dwukolorowe buty saddle shoes"],
+      ["classic leather oxfords", "Klasyczne oksfordy"],
+      ["steel-toed work boots", "Buty robocze ze stalowym noskiem"],
+      ["military combat boots", "Wojskowe buty bojowe"],
+      ["chunky platform combat boots, studded", "Ciężkie ćwiekowane buty platformowe (punk)"],
+      ["classic penny loafers", "Klasyczne mokasyny penny loafers (preppy)"],
+      ["high-top chrome sneakers", "Wysokie chromowane sneakersy (cyberpunk)"]
+    ]
+  };
+  var OUTFIT_OUTER = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["a cropped bolero jacket", "Krótki żakiet bolero"],
+      ["a trench coat draped over the shoulders", "Trencz zarzucony na ramiona"],
+      ["a faux fur stole", "Sztuczne futerko (etola)"],
+      ["a leather biker jacket", "Skórzana kurtka motocyklowa"],
+      ["a fringed suede jacket", "Frędzlowa zamszowa kurtka (boho)"],
+      ["a victorian velvet cape", "Wiktoriański aksamitny płaszcz (goth)"],
+      ["a varsity letterman jacket", "Kurtka uczelniana varsity (preppy/y2k)"],
+      ["a battle jacket covered in patches and studs", "Kurtka bojowa w naszywkach i ćwiekach (punk)"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["a bomber jacket", "Kurtka bomberka"],
+      ["a long wool overcoat", "Długi wełniany płaszcz"],
+      ["a leather biker jacket", "Skórzana kurtka motocyklowa"],
+      ["a military field jacket", "Wojskowa kurtka polowa"],
+      ["a victorian steampunk frock coat", "Steampunkowy surdut wiktoriański"],
+      ["a varsity letterman jacket", "Kurtka uczelniana varsity (preppy)"],
+      ["a battle jacket covered in patches and studs", "Kurtka bojowa w naszywkach i ćwiekach (punk)"]
+    ]
+  };
+
+  // Era-fit tags per clothing item value. Order matches the <select id="epoch"> options.
+  // Any item NOT listed here is treated as universal — fits every era, always shown (safe default).
+  var EPOCH_KEYS = [null, '40s', '50s', '60s', '70s', '80s', 'modern', 'steampunk', 'cyberpunk'];
+  var ERA_FIT = {
+    "a flower hair pin tucked into a victory rolls updo": ['40s','50s'],
+    "a polka-dot headscarf tied in a bow": ['40s','50s'],
+    "a veiled vintage pillbox hat": ['50s','60s'],
+    "cat-eye sunglasses pushed up on the head": ['50s','60s'],
+    "a chrome cyberpunk visor": ['cyberpunk'],
+    "a lace mantilla veil": ['steampunk'],
+    "a fedora hat tilted low": ['40s','50s'],
+    "an aviator cap with goggles pushed up": ['40s','steampunk'],
+    "a sailor cap": ['40s','50s'],
+    "a leather biker cap": ['80s'],
+    "aviator sunglasses": ['70s','80s','modern'],
+    "a chrome tech visor": ['cyberpunk'],
+    "retro polka-dot bikini top": ['40s','50s'],
+    "structured burlesque corset bodice": ['40s','50s'],
+    "fitted 1950s-style blouse": ['50s'],
+    "sailor-style crop top": ['40s','50s'],
+    "sequined halter top": ['70s'],
+    "a corseted victorian steampunk blouse with brass buckles": ['steampunk'],
+    "a metallic chrome tube top": ['cyberpunk'],
+    "flared 1950s circle skirt": ['50s'],
+    "fitted pencil skirt": ['50s','60s'],
+    "a victorian steampunk bustle skirt": ['steampunk'],
+    "metallic cyberpunk cargo pants": ['cyberpunk'],
+    "high-waisted swim trunks": ['40s','50s'],
+    "tailored military trousers": ['40s'],
+    "victorian steampunk trousers with suspenders": ['steampunk'],
+    "cargo pants with chrome buckles": ['cyberpunk'],
+    "long satin opera gloves": ['40s','50s'],
+    "sheer stockings with a garter belt": ['40s','50s'],
+    "classic pin-up peep-toe heels": ['40s','50s'],
+    "saddle shoes": ['50s'],
+    "two-tone saddle shoes": ['50s'],
+    "high-top chrome sneakers": ['cyberpunk'],
+    "a trench coat draped over the shoulders": ['40s','50s'],
+    "a victorian velvet cape": ['steampunk'],
+    "a victorian steampunk frock coat": ['steampunk'],
+    "a military field jacket": ['40s','80s'],
+    "a bomber jacket": ['80s','modern'],
+    "neon-lit retro diner at night, pink and blue glow": ['50s'],
+    "Victorian-era steampunk styling": ['steampunk'],
+    "neo-noir cyberpunk styling": ['cyberpunk']
+  };
+
+  var STYLE_KEYS = ['goth','punk','rockabilly','grunge','biker','lolita','preppy','boho','y2k'];
+  var STYLE_PHRASES = {
+    goth: 'dark gothic subculture aesthetic, black lace and velvet, pale dramatic styling',
+    punk: 'punk subculture aesthetic, studs, safety pins and DIY-patched clothing',
+    rockabilly: 'classic rockabilly subculture aesthetic, 1950s greaser styling',
+    grunge: '1990s grunge subculture aesthetic, layered flannel and worn denim',
+    biker: 'biker / rocker subculture aesthetic, leather and chrome',
+    lolita: 'gothic lolita subculture aesthetic, lace petticoats and doll-like styling',
+    preppy: 'preppy subculture aesthetic, collegiate tailored styling',
+    boho: 'bohemian / hippie subculture aesthetic, flowing fabrics and natural textures',
+    y2k: 'Y2K subculture aesthetic, early-2000s low-rise glossy styling'
+  };
+  var STYLE_HINTS = {
+    goth: 'Czerń, koronka, aksamit — mroczna, dramatyczna stylizacja.',
+    punk: 'Ćwieki, agrafki, DIY patche — buntownicza estetyka.',
+    rockabilly: 'Klasyczny greaser z lat 50. — najbliżej domyślnego klimatu pin-up.',
+    grunge: 'Flanela, znoszony denim, warstwowe ubranie lat 90.',
+    biker: 'Skóra i chrom — rockerski, motocyklowy klimat.',
+    lolita: 'Koronkowe petticoaty i lalkowa stylizacja gothic lolita.',
+    preppy: 'Elegancka, uczelniana stylizacja w stylu collegiate.',
+    boho: 'Zwiewne tkaniny i naturalne faktury — hippie/boho.',
+    y2k: 'Błyszcząca stylizacja wczesnych lat 2000.'
+  };
+  var STYLE_FIT = {
+    "a studded punk beanie": ['punk'],
+    "a lace gothic lolita bonnet with ribbons": ['lolita'],
+    "butterfly hair clips": ['y2k'],
+    "a leather biker cap": ['biker'],
+    "dark gothic eye makeup with pale foundation": ['goth'],
+    "glossy pink lip gloss and glitter eyeshadow": ['y2k'],
+    "dark kohl eyeliner, goth styling": ['goth'],
+    "a studded leather choker": ['punk','biker'],
+    "a velvet ribbon choker with a cameo": ['goth'],
+    "a fishnet top layered over a bandeau": ['punk','grunge'],
+    "a black velvet victorian-style blouse with a high collar": ['goth'],
+    "a cropped band tee, hand-torn at the collar": ['punk','grunge'],
+    "a baby-tee with a glittery graphic print": ['y2k'],
+    "a crisp preppy polo shirt": ['preppy'],
+    "a crocheted boho halter top": ['boho'],
+    "a metallic chrome tube top": ['y2k'],
+    "a studded leather battle vest": ['punk'],
+    "a crisp preppy sweater vest over a collared shirt": ['preppy'],
+    "a studded punk belt with a large buckle": ['punk'],
+    "a low-slung Y2K hip belt": ['y2k'],
+    "a chrome chain wallet": ['biker','punk'],
+    "a poofy gothic lolita petticoat skirt": ['lolita'],
+    "ripped fishnet-layered mini skirt": ['punk'],
+    "high-waisted plaid pleated skirt, grunge style": ['grunge'],
+    "low-rise flared denim jeans": ['y2k'],
+    "a flowing boho maxi skirt": ['boho'],
+    "a tartan pleated preppy skirt": ['preppy'],
+    "ripped black punk jeans with safety pins": ['punk'],
+    "faded grunge-wash straight jeans": ['grunge'],
+    "tailored khaki preppy chinos": ['preppy'],
+    "fishnet arm sleeves": ['punk','grunge'],
+    "studded leather arm cuffs": ['punk','biker'],
+    "lace-trimmed arm warmers": ['lolita'],
+    "a tennis wristband on each wrist": ['y2k'],
+    "a tattoo sleeve visible on one arm": ['biker','grunge'],
+    "studded leather wristbands": ['punk'],
+    "black ripped fishnet tights": ['punk','goth'],
+    "lace-trimmed white knee socks": ['lolita'],
+    "striped thigh-high socks": ['y2k','grunge'],
+    "chunky platform combat boots": ['goth','punk','grunge'],
+    "round-toed gothic lolita mary janes": ['lolita'],
+    "chunky sneakers with platform soles": ['y2k'],
+    "woven espadrille sandals": ['boho'],
+    "classic penny loafers": ['preppy'],
+    "chunky platform combat boots, studded": ['punk'],
+    "a fringed suede jacket": ['boho'],
+    "a varsity letterman jacket": ['preppy','y2k'],
+    "a battle jacket covered in patches and studs": ['punk'],
+    "a leather biker jacket": ['punk','biker','grunge'],
+    "a victorian velvet cape": ['goth']
+  };
+
+  var HAIRSTYLES = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["voluminous victory rolls updo", "Victory rolls (upięcie)"],
+      ["long wavy curls", "Długie fale / loki"],
+      ["high ponytail with bangs", "Wysoki kucyk z grzywką"],
+      ["sleek pin-up waves", "Gładkie fale pin-up"],
+      ["short pixie cut", "Krótkie pixie"],
+      ["braided updo with a bandana", "Warkoczowe upięcie z bandaną"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["classic slicked-back pompadour", "Pompadour (zaczesane do tyłu)"],
+      ["short military buzz cut", "Krótkie wojskowe ogolenie"],
+      ["textured quiff", "Kok / quiff"],
+      ["side-swept fade", "Fade z boczną grzywką"],
+      ["tousled medium-length hair", "Rozczochrane, średnia długość"],
+      ["slicked side part", "Gładki przedziałek boczny"]
+    ]
+  };
+  var BODY_TYPES = {
+    "kobieta": [
+      ["", "— brak —"],
+      ["hourglass figure with curvy proportions", "Klepsydra (krągłe proporcje)"],
+      ["slender, athletic build", "Szczupła, sportowa"],
+      ["petite frame", "Drobna budowa"],
+      ["voluptuous, full-figured build", "Pełna krzywizn (voluptuous)"],
+      ["toned, fit physique", "Wysportowana, jędrna"]
+    ],
+    "mężczyzna": [
+      ["", "— brak —"],
+      ["muscular, athletic build", "Umięśniona, atletyczna"],
+      ["lean, slender build", "Szczupła"],
+      ["broad-shouldered, stocky build", "Barczysta, krępa"],
+      ["tall, rugged frame", "Wysoka, twarda budowa"],
+      ["toned swimmer's build", "Wysportowana (sylwetka pływaka)"]
+    ]
+  };
+
+  var CLOTHING_SLOTS = [
+    {id:'outfitHead', data:OUTFIT_HEAD}, {id:'outfitFace', data:OUTFIT_FACE}, {id:'outfitNeck', data:OUTFIT_NECK},
+    {id:'outfitTop', data:OUTFIT_TOP}, {id:'outfitWaist', data:OUTFIT_WAIST}, {id:'outfitBottom', data:OUTFIT_BOTTOM},
+    {id:'outfitArms', data:OUTFIT_ARMS}, {id:'outfitLegs', data:OUTFIT_LEGS}, {id:'outfitShoes', data:OUTFIT_SHOES},
+    {id:'outfitOuter', data:OUTFIT_OUTER}
+  ];
+
+  var els = {
+    charDesc: document.getElementById('charDesc'),
+    hairstyle: document.getElementById('hairstyle'),
+    hairColor: document.getElementById('hairColor'),
+    bodyType: document.getElementById('bodyType'),
+    poseCategory: document.getElementById('poseCategory'),
+    pose: document.getElementById('pose'),
+    microRules: document.getElementById('microRules'),
+    backArch: document.getElementById('backArch'),
+    hipTilt: document.getElementById('hipTilt'),
+    armR: document.getElementById('armR'), armL: document.getElementById('armL'),
+    handR: document.getElementById('handR'), handL: document.getElementById('handL'),
+    legR: document.getElementById('legR'), legL: document.getElementById('legL'),
+    epoch: document.getElementById('epoch'),
+    fashionStyle: document.getElementById('fashionStyle'),
+    style: document.getElementById('style'),
+    forceRealism: document.getElementById('forceRealism'),
+    forceRealismRow: document.getElementById('forceRealismRow'),
+    outfitHead: document.getElementById('outfitHead'), outfitFace: document.getElementById('outfitFace'),
+    outfitNeck: document.getElementById('outfitNeck'), outfitTop: document.getElementById('outfitTop'),
+    outfitWaist: document.getElementById('outfitWaist'), outfitBottom: document.getElementById('outfitBottom'),
+    outfitArms: document.getElementById('outfitArms'), outfitLegs: document.getElementById('outfitLegs'),
+    outfitShoes: document.getElementById('outfitShoes'), outfitOuter: document.getElementById('outfitOuter'),
+    finish: document.getElementById('finish'),
+    base: document.getElementById('base'), noBase: document.getElementById('noBase'),
+    lighting: document.getElementById('lighting'), cleanBackdrop: document.getElementById('cleanBackdrop'),
+    camera: document.getElementById('camera'),
+    prop: document.getElementById('prop'), propText: document.getElementById('propText'),
+    output: document.getElementById('output'), outputLabel: document.getElementById('outputLabel'),
+    mjParamsCard: document.getElementById('mjParamsCard'),
+    mjAr: document.getElementById('mjAr'), mjStylize: document.getElementById('mjStylize'), mjVersion: document.getElementById('mjVersion')
+  };
+
+  var state = { gender: 'kobieta', mode: 'nanobanana', poseCategory: '', slotFilter: {}, slotStyleFilter: {} };
+
+  function fillSelect(sel, items){
+    sel.innerHTML = '';
+    items.forEach(function(pair){
+      var o = document.createElement('option');
+      o.value = pair[0]; o.textContent = pair[1];
+      sel.appendChild(o);
+    });
+  }
+  function fillPoseSelect(sel, items){
+    sel.innerHTML = '';
+    items.forEach(function(entry, i){
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = entry[3];
+      sel.appendChild(o);
+    });
+  }
+
+  function currentPoseSet(){
+    if(!state.poseCategory) return [["", "", "", "— brak —"]];
+    var g = state.gender === 'duet' ? 'kobieta' : state.gender;
+    return POSES[state.poseCategory][g];
+  }
+
+  function setPoseCategory(key){
+    state.poseCategory = key;
+    els.poseCategory.value = key;
+    document.getElementById('poseCategoryHint').textContent = POSE_CATEGORY_HINTS[key] || '';
+  }
+
+  function currentEraKey(){
+    return EPOCH_KEYS[els.epoch.selectedIndex] || null;
+  }
+
+  function itemFitsEra(value, eraKey){
+    if(!eraKey || !value) return true;
+    var tags = ERA_FIT[value];
+    return !tags || tags.indexOf(eraKey) !== -1;
+  }
+
+  function itemFitsStyle(value, styleKey){
+    if(!styleKey || !value) return true;
+    var tags = STYLE_FIT[value];
+    return !tags || tags.indexOf(styleKey) !== -1;
+  }
+
+  function refreshClothingSlot(slot){
+    var g = state.gender === 'duet' ? 'kobieta' : state.gender;
+    var items = slot.data[g];
+    var eraOn = !!state.slotFilter[slot.id];
+    var styleOn = !!state.slotStyleFilter[slot.id];
+    var eraKey = currentEraKey();
+    var styleKey = els.fashionStyle.value || null;
+    var sel = els[slot.id];
+    var prevValue = sel.value;
+    var shown = items;
+    if(eraOn && eraKey) shown = shown.filter(function(pair){ return itemFitsEra(pair[0], eraKey); });
+    if(styleOn && styleKey) shown = shown.filter(function(pair){ return itemFitsStyle(pair[0], styleKey); });
+    if(!shown.length) shown = items;
+    fillSelect(sel, shown);
+    var idx = -1;
+    shown.forEach(function(pair, i){ if(pair[0] === prevValue) idx = i; });
+    sel.selectedIndex = idx >= 0 ? idx : 0;
+  }
+
+  function refreshAllClothingSlots(){
+    CLOTHING_SLOTS.forEach(refreshClothingSlot);
+  }
+
+  function refreshGenderDependent(){
+    var g = state.gender === 'duet' ? 'kobieta' : state.gender;
+    fillPoseSelect(els.pose, currentPoseSet());
+    refreshAllClothingSlots();
+    fillSelect(els.hairstyle, HAIRSTYLES[g]);
+    fillSelect(els.bodyType, BODY_TYPES[g]);
+  }
+
+  function resetClothingFilters(){
+    state.slotFilter = {};
+    state.slotStyleFilter = {};
+    document.querySelectorAll('#clothingSlots .filter-btn').forEach(function(b){
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = '○ ' + (b.dataset.filter === 'style' ? 'styl' : 'era');
+    });
+  }
+
+  document.getElementById('genderChips').addEventListener('click', function(e){
+    var btn = e.target.closest('.chip');
+    if(!btn) return;
+    document.querySelectorAll('#genderChips .chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+    btn.setAttribute('aria-pressed','true');
+    state.gender = btn.dataset.gender;
+    refreshGenderDependent();
+    generate();
+  });
+
+  els.poseCategory.addEventListener('change', function(){
+    setPoseCategory(els.poseCategory.value);
+    fillPoseSelect(els.pose, currentPoseSet());
+    generate();
+  });
+
+  els.pose.addEventListener('change', generate);
+  els.microRules.addEventListener('change', generate);
+  [els.armR, els.armL, els.handR, els.handL, els.legR, els.legL].forEach(function(sel){
+    sel.addEventListener('change', generate);
+  });
+
+  els.backArch.addEventListener('input', function(){
+    document.getElementById('archVal').textContent = ARCH_LABELS[+els.backArch.value];
+    generate();
+  });
+  els.hipTilt.addEventListener('input', function(){
+    document.getElementById('tiltVal').textContent = TILT_LABELS[+els.hipTilt.value];
+    generate();
+  });
+
+  function updateForceRealismUI(){
+    var isPhotoreal = els.style.value === PHOTOREAL_STYLE_VALUE;
+    els.forceRealismRow.style.opacity = isPhotoreal ? '1' : '.4';
+    els.forceRealism.disabled = !isPhotoreal;
+  }
+  els.epoch.addEventListener('change', function(){ refreshAllClothingSlots(); generate(); });
+  els.style.addEventListener('change', function(){
+    updateForceRealismUI();
+    generate();
+  });
+  els.forceRealism.addEventListener('change', generate);
+
+  document.getElementById('fashionStyleChips').addEventListener('click', function(e){
+    var btn = e.target.closest('.chip');
+    if(!btn) return;
+    document.querySelectorAll('#fashionStyleChips .chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+    btn.setAttribute('aria-pressed','true');
+    els.fashionStyle.value = btn.dataset.value;
+    document.getElementById('fashionStyleHint').textContent = btn.dataset.value
+      ? (STYLE_HINTS[btn.dataset.value] || '')
+      : 'Bez ograniczeń stylistycznych — pełna, mieszana lista ubrań.';
+    refreshAllClothingSlots();
+    generate();
+  });
+  function syncFashionStyleChips(){
+    var v = els.fashionStyle.value;
+    document.querySelectorAll('#fashionStyleChips .chip').forEach(function(c){
+      c.setAttribute('aria-pressed', c.dataset.value === v ? 'true' : 'false');
+    });
+    document.getElementById('fashionStyleHint').textContent = v
+      ? (STYLE_HINTS[v] || '')
+      : 'Bez ograniczeń stylistycznych — pełna, mieszana lista ubrań.';
+  }
+
+  document.getElementById('clothingSlots').addEventListener('click', function(e){
+    var btn = e.target.closest('.filter-btn');
+    if(!btn) return;
+    var slotId = btn.dataset.slot, filterType = btn.dataset.filter;
+    var store = filterType === 'style' ? state.slotStyleFilter : state.slotFilter;
+    var on = !store[slotId];
+    store[slotId] = on;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    refreshClothingSlot(CLOTHING_SLOTS.filter(function(s){ return s.id === slotId; })[0]);
+    generate();
+  });
+
+  document.getElementById('clothingSlots').addEventListener('change', function(e){
+    if(e.target.tagName === 'SELECT') generate();
+  });
+
+  els.noBase.addEventListener('change', function(){
+    els.base.disabled = els.noBase.checked;
+    generate();
+  });
+  els.base.addEventListener('change', generate);
+  els.cleanBackdrop.addEventListener('change', function(){
+    els.lighting.disabled = els.cleanBackdrop.checked;
+    generate();
+  });
+  els.lighting.addEventListener('change', generate);
+  els.finish.addEventListener('change', generate);
+  els.camera.addEventListener('change', generate);
+  els.prop.addEventListener('change', generate);
+  els.propText.addEventListener('input', generate);
+  els.hairstyle.addEventListener('change', generate);
+  els.hairColor.addEventListener('change', generate);
+  els.bodyType.addEventListener('change', generate);
+  els.charDesc.addEventListener('input', generate);
+  document.getElementById('markers').addEventListener('change', generate);
+
+  document.getElementById('modeSwitch').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    document.querySelectorAll('#modeSwitch button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+    btn.setAttribute('aria-pressed','true');
+    state.mode = btn.dataset.mode;
+    els.mjParamsCard.style.display = state.mode === 'midjourney' ? '' : 'none';
+    els.outputLabel.textContent = 'Prompt — ' + (state.mode === 'midjourney' ? 'Midjourney' : 'NanoBanana Pro');
+    generate();
+  });
+  [els.mjAr, els.mjStylize, els.mjVersion].forEach(function(sel){ sel.addEventListener('change', generate); });
+
+  function composePoseText(){
+    var entry = currentPoseSet()[els.pose.selectedIndex] || ['', '', '', ''];
+    var scene = entry[0], defaultArms = entry[1], defaultLegs = entry[2];
+    var armOverrides = [els.armR.value, els.armL.value].filter(Boolean);
+    var legOverrides = [els.legR.value, els.legL.value].filter(Boolean);
+    var handOverrides = [els.handR.value, els.handL.value].filter(Boolean);
+    var armsPart = armOverrides.length ? armOverrides.join(', ') : defaultArms;
+    var legsPart = legOverrides.length ? legOverrides.join(', ') : defaultLegs;
+    var parts = [scene];
+    if(armsPart) parts.push(armsPart);
+    if(legsPart) parts.push(legsPart);
+    if(handOverrides.length) parts.push(handOverrides.join(', '));
+    var arch = ARCH_PHRASES[+els.backArch.value];
+    var tilt = TILT_PHRASES[+els.hipTilt.value];
+    if(arch) parts.push(arch);
+    if(tilt) parts.push(tilt);
+    if(els.microRules.checked) parts.push(MICRO_RULES_PHRASE);
+    return parts.filter(Boolean).join(', ');
+  }
+
+  function propPhrase(){
+    return els.propText.value.trim() || els.prop.value || '';
+  }
+
+  function negativesList(){
+    var no = [
+      'extra fingers', 'fused fingers', 'mutated hands', 'deformed anatomy', 'extra limbs',
+      'warped proportions', 'blurry', 'low quality', 'text', 'watermark', 'signature', 'logo',
+      'cropped', 'out of frame', 'realistic human skin pores', 'live human skin texture',
+      'uncanny valley face', 'melted face'
+    ];
+    var finish = els.finish.value.toLowerCase();
+    if(finish.indexOf('unpainted') !== -1){
+      no.push('painted', 'multicolored', 'bright paint job', 'skin tone coloring');
+    } else if(finish.indexOf('matte') !== -1){
+      no.push('glossy', 'shiny reflections');
+    } else if(finish.indexOf('glossy') !== -1){
+      no.push('matte chalky texture');
+    }
+    if(els.noBase.checked){
+      no.push('display base', 'pedestal', 'plinth', 'stand');
+    }
+    if(els.cleanBackdrop.checked){
+      no.push('background props', 'busy scenery', 'colored backdrop');
+    }
+    if(isRealismBoostActive()){
+      no.push('illustration', 'digital painting', 'concept art', 'anime art style', 'cartoon',
+        '3D render look', 'CGI look', 'airbrushed digital art', 'oil painting texture', 'brush strokes on the image itself',
+        'ZBrush render', 'Blender render', 'Unreal Engine render', 'video game character model',
+        'character design sheet', 'sculpt turntable render', 'toy photography app filter', 'glossy plastic CG shading');
+    }
+    return no;
+  }
+
+  function isRealismBoostActive(){
+    return els.forceRealism.checked && els.style.value === PHOTOREAL_STYLE_VALUE;
+  }
+
+  function getMarkers(){
+    return Array.prototype.slice.call(document.querySelectorAll('#markers input:checked')).map(function(i){ return i.value; });
+  }
+
+  function lightingPhrase(){
+    return els.cleanBackdrop.checked
+      ? 'plain solid neutral grey seamless studio backdrop, bright even lighting, no background props, clean product-reference shot'
+      : els.lighting.value;
+  }
+
+  function basePhrase(){
+    return els.noBase.checked
+      ? 'no base or pedestal — the figure stands freely, resting directly on the display surface'
+      : els.base.value;
+  }
+
+  function subjectPhrase(){
+    var desc = els.charDesc.value.trim();
+    var base;
+    if(state.gender === 'duet'){
+      base = desc || 'a retro pin-up styled duo, one woman and one man';
+    } else {
+      base = (desc ? desc : (state.gender === 'kobieta' ? 'a woman styled as a retro pin-up' : 'a man styled as a retro pin-up'));
+    }
+    return base;
+  }
+
+  function outfitBits(){
+    var bits = [];
+    if(els.outfitHead.value) bits.push(['head', els.outfitHead.value]);
+    if(els.outfitFace.value) bits.push(['face', els.outfitFace.value]);
+    if(els.outfitNeck.value) bits.push(['neck', els.outfitNeck.value]);
+    if(els.outfitTop.value) bits.push(['top', els.outfitTop.value]);
+    if(els.outfitWaist.value) bits.push(['waist', els.outfitWaist.value]);
+    if(els.outfitBottom.value) bits.push(['bottom', els.outfitBottom.value]);
+    if(els.outfitArms.value) bits.push(['arms', els.outfitArms.value]);
+    if(els.outfitLegs.value) bits.push(['legs', els.outfitLegs.value]);
+    if(els.outfitShoes.value) bits.push(['shoes', els.outfitShoes.value]);
+    if(els.outfitOuter.value) bits.push(['outer', els.outfitOuter.value]);
+    return bits;
+  }
+
+  function generate(){
+    var markers = getMarkers();
+    var pose = composePoseText();
+    var finish = els.finish.value,
+        base = basePhrase(), epoch = els.epoch.value, artStyle = els.style.value,
+        lighting = lightingPhrase(), camera = els.camera.value, prop = propPhrase(),
+        hairstyle = els.hairstyle.value, hairColor = els.hairColor.value, bodyType = els.bodyType.value,
+        outfit = outfitBits(),
+        subject = subjectPhrase(),
+        negatives = negativesList(),
+        realismBoost = isRealismBoostActive(),
+        fashionStyle = STYLE_PHRASES[els.fashionStyle.value] || '';
+
+    var hairParts = [];
+    if(hairColor) hairParts.push(hairColor + ' hair');
+    if(hairstyle) hairParts.push(hairstyle);
+    var hairLine = hairParts.length ? hairParts.join(', ') : '';
+
+    var text;
+    if(state.mode === 'nanobanana'){
+      text = 'Product photo of an inanimate collectible object: a hyper-detailed, hand-painted resin garage-kit figurine in pin-up style, standing still on display.\n\n'
+        + 'Anatomy: ' + ANATOMY_ANCHOR_PHRASE + '.\n'
+        + 'Subject sculpted: ' + subject + '.\n'
+        + (hairLine ? 'Hair: ' + hairLine + '.\n' : '')
+        + (bodyType ? 'Build: ' + bodyType + '.\n' : '')
+        + (epoch ? 'Era: ' + epoch + '.\n' : '')
+        + (fashionStyle ? 'Fashion style: ' + fashionStyle + '.\n' : '')
+        + (artStyle ? 'Art style: ' + artStyle + '.\n' : '')
+        + (pose ? 'Pose: ' + pose + '.\n' : '')
+        + (outfit.length ? 'Outfit (sculpted and painted onto the figurine, head to toe): ' + outfit.map(function(b){ return b[0] + ' — ' + b[1]; }).join('; ') + '.\n' : '')
+        + (finish ? 'Finish: ' + finish + ', with visible brush depth and realistic paint shading.\n' : '')
+        + (base ? 'Base: ' + base + '.\n' : '')
+        + (lighting ? 'Scene: ' + lighting + '.\n' : '')
+        + (camera ? 'Lens: ' + camera + '.\n' : '')
+        + (prop ? 'Prop: ' + prop + '.\n' : '')
+        + (markers.length ? 'Collector details: ' + markers.join(', ') + '.\n' : '')
+        + (realismBoost ? 'Camera realism: ' + REALISM_BOOST_PHRASE + '.\n' : '')
+        + '\n' + (realismBoost
+          ? 'Style: hyper-realistic resin and paint texture, tack-sharp macro focus on the figurine, true-to-life color rendering with no artificial oversaturation, no text or watermarks — an authentic, slightly imperfect real-world product photo, not an idealized marketing render.'
+          : 'Style: hyper-realistic resin and paint texture, tack-sharp focus on the figurine, premium collectible-statue aesthetic, vivid yet natural colors, no text or watermarks — wholesome retro glamour aesthetic.')
+        + '\n\nAvoid: ' + negatives.join(', ') + '.';
+    } else {
+      var tags = [
+        'product photo of a collectible resin figurine',
+        'hand-painted garage-kit statue, pin-up style',
+        ANATOMY_ANCHOR_PHRASE
+      ];
+      if(realismBoost) tags.push(REALISM_BOOST_PHRASE);
+      if(fashionStyle) tags.push(fashionStyle);
+      tags.push(subject);
+      if(hairLine) tags.push(hairLine);
+      if(bodyType) tags.push(bodyType);
+      if(epoch) tags.push(epoch);
+      if(artStyle) tags.push(artStyle);
+      if(pose) tags.push(pose);
+      tags = tags.concat(outfit.map(function(b){ return b[1]; }));
+      if(finish) tags.push(finish);
+      if(base) tags.push(base);
+      if(lighting) tags.push(lighting);
+      if(camera) tags.push(camera);
+      if(prop) tags.push(prop);
+      tags = tags.concat(markers).concat(realismBoost ? [
+        'hyper-detailed resin and paint texture',
+        'authentic unretouched product photo',
+        'true-to-life color rendering, no oversaturation',
+        'wholesome retro glamour aesthetic'
+      ] : [
+        'hyper-detailed resin and paint texture',
+        'product photography',
+        'premium collectible-statue aesthetic',
+        'vivid realistic colors',
+        'wholesome retro glamour aesthetic'
+      ]);
+      text = tags.join(', ')
+        + ' --ar ' + els.mjAr.value
+        + ' --style raw --stylize ' + els.mjStylize.value
+        + ' --v ' + els.mjVersion.value
+        + ' --no ' + negatives.join(', ');
+    }
+    els.output.textContent = text;
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var b = document.getElementById('copyBtn');
+    var orig = b.dataset.orig || b.textContent;
+    b.dataset.orig = orig;
+
+    function flash(msg, ms){
+      b.textContent = msg;
+      setTimeout(function(){ b.textContent = orig; }, ms || 1600);
+    }
+
+    function selectOutput(){
+      var range = document.createRange();
+      range.selectNodeContents(els.output);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return sel;
+    }
+
+    function fallbackCopy(){
+      try{
+        selectOutput();
+        var ok = document.execCommand('copy');
+        flash(ok ? 'Skopiowano!' : 'Zaznaczono — Ctrl+C', ok ? 1600 : 2400);
+      }catch(err){
+        selectOutput();
+        flash('Zaznaczono — Ctrl+C', 2400);
+      }
+    }
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(els.output.textContent).then(function(){
+        flash('Skopiowano!');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  var PRESETS = {
+    'w-classic': {
+      gender:'kobieta', poseCategory:'standing',
+      charDesc:'woman in her thirties, freckles, bold red lipstick',
+      pose:1, backArch:2, hipTilt:1, microRules:true,
+      outfitHead:0, outfitFace:0, outfitNeck:1, outfitTop:1, outfitWaist:0, outfitBottom:1, outfitArms:1, outfitLegs:1, outfitShoes:1, outfitOuter:0,
+      hairstyle:1, hairColor:4, bodyType:1,
+      finish:1, base:1, epoch:2, style:1, noBase:false, lighting:1, cleanBackdrop:false, camera:1, prop:''
+    },
+    'm-military': {
+      gender:'mężczyzna', poseCategory:'standing',
+      charDesc:'man in his thirties, stubble, wide smile',
+      pose:1, backArch:0, hipTilt:0, microRules:true,
+      outfitHead:0, outfitFace:0, outfitNeck:0, outfitTop:2, outfitWaist:0, outfitBottom:4, outfitArms:1, outfitLegs:1, outfitShoes:4, outfitOuter:4,
+      hairstyle:2, hairColor:1, bodyType:1,
+      finish:2, base:4, epoch:1, style:1, noBase:false, lighting:2, cleanBackdrop:false, camera:3, prop:''
+    },
+    'm-garage': {
+      gender:'mężczyzna', poseCategory:'kneeling',
+      charDesc:'muscular man, grease-stained hands',
+      pose:1, backArch:0, hipTilt:1, microRules:true,
+      outfitHead:0, outfitFace:1, outfitNeck:0, outfitTop:4, outfitWaist:1, outfitBottom:3, outfitArms:2, outfitLegs:0, outfitShoes:3, outfitOuter:0,
+      hairstyle:3, hairColor:2, bodyType:1,
+      finish:1, base:3, epoch:2, style:1, noBase:false, lighting:3, cleanBackdrop:false, camera:2, prop:'holding a chrome wrench'
+    },
+    'duo-diner': {
+      gender:'duet', poseCategory:'seated',
+      charDesc:'1950s-style couple, she in a red dress, he in a leather jacket',
+      pose:2, backArch:1, hipTilt:1, microRules:true,
+      outfitHead:0, outfitFace:0, outfitNeck:1, outfitTop:3, outfitWaist:0, outfitBottom:2, outfitArms:2, outfitLegs:1, outfitShoes:1, outfitOuter:0,
+      hairstyle:2, hairColor:3, bodyType:1,
+      finish:3, base:4, epoch:2, style:1, noBase:false, lighting:2, cleanBackdrop:false, camera:1, prop:''
+    }
+  };
+
+  function loadPreset(key){
+    var p = PRESETS[key];
+    if(!p) return;
+    document.querySelectorAll('#genderChips .chip').forEach(function(c){
+      c.setAttribute('aria-pressed', c.dataset.gender === p.gender ? 'true' : 'false');
+    });
+    state.gender = p.gender;
+    setPoseCategory(p.poseCategory);
+    els.epoch.selectedIndex = p.epoch;
+    els.fashionStyle.value = '';
+    syncFashionStyleChips();
+    resetClothingFilters();
+    refreshGenderDependent();
+    els.charDesc.value = p.charDesc;
+    els.pose.selectedIndex = p.pose;
+    els.microRules.checked = p.microRules;
+    els.armR.selectedIndex = 0;
+    els.armL.selectedIndex = 0;
+    els.handR.selectedIndex = 0;
+    els.handL.selectedIndex = 0;
+    els.legR.selectedIndex = 0;
+    els.legL.selectedIndex = 0;
+    els.backArch.value = p.backArch;
+    document.getElementById('archVal').textContent = ARCH_LABELS[p.backArch];
+    els.hipTilt.value = p.hipTilt;
+    document.getElementById('tiltVal').textContent = TILT_LABELS[p.hipTilt];
+    els.outfitHead.selectedIndex = p.outfitHead;
+    els.outfitFace.selectedIndex = p.outfitFace;
+    els.outfitNeck.selectedIndex = p.outfitNeck;
+    els.outfitTop.selectedIndex = p.outfitTop;
+    els.outfitWaist.selectedIndex = p.outfitWaist;
+    els.outfitBottom.selectedIndex = p.outfitBottom;
+    els.outfitArms.selectedIndex = p.outfitArms;
+    els.outfitLegs.selectedIndex = p.outfitLegs;
+    els.outfitShoes.selectedIndex = p.outfitShoes;
+    els.outfitOuter.selectedIndex = p.outfitOuter;
+    els.hairstyle.selectedIndex = p.hairstyle;
+    els.hairColor.selectedIndex = p.hairColor;
+    els.bodyType.selectedIndex = p.bodyType;
+    els.finish.selectedIndex = p.finish;
+    els.base.selectedIndex = p.base;
+    els.style.selectedIndex = p.style;
+    els.forceRealism.checked = true;
+    updateForceRealismUI();
+    els.noBase.checked = p.noBase;
+    els.base.disabled = p.noBase;
+    els.lighting.selectedIndex = p.lighting;
+    els.cleanBackdrop.checked = p.cleanBackdrop;
+    els.lighting.disabled = p.cleanBackdrop;
+    els.camera.selectedIndex = p.camera;
+    els.prop.value = p.prop || '';
+    els.propText.value = '';
+    generate();
+  }
+
+  document.getElementById('presets').addEventListener('click', function(e){
+    var btn = e.target.closest('.preset-btn');
+    if(!btn) return;
+    if(btn.id === 'shuffle'){ shuffle(); return; }
+    loadPreset(btn.dataset.preset);
+  });
+
+  function randInt(n){ return Math.floor(seedRandom() * n); }
+  var seed = 42;
+  function seedRandom(){
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
+  function shuffle(){
+    seed = (Date.now ? Date.now() % 100000 : 12345) + Math.floor(performance.now());
+    resetClothingFilters();
+    setPoseCategory(POSE_CATEGORY_KEYS[randInt(POSE_CATEGORY_KEYS.length)]);
+    fillPoseSelect(els.pose, currentPoseSet());
+    els.pose.selectedIndex = randInt(els.pose.options.length);
+    els.microRules.checked = randInt(5) !== 0;
+    els.backArch.value = randInt(4);
+    document.getElementById('archVal').textContent = ARCH_LABELS[+els.backArch.value];
+    els.hipTilt.value = randInt(4);
+    document.getElementById('tiltVal').textContent = TILT_LABELS[+els.hipTilt.value];
+    els.armR.selectedIndex = randInt(3) === 0 ? randInt(els.armR.options.length) : 0;
+    els.armL.selectedIndex = randInt(3) === 0 ? randInt(els.armL.options.length) : 0;
+    els.handR.selectedIndex = randInt(4) === 0 ? randInt(els.handR.options.length) : 0;
+    els.handL.selectedIndex = randInt(4) === 0 ? randInt(els.handL.options.length) : 0;
+    els.legR.selectedIndex = randInt(3) === 0 ? randInt(els.legR.options.length) : 0;
+    els.legL.selectedIndex = randInt(3) === 0 ? randInt(els.legL.options.length) : 0;
+    els.outfitHead.selectedIndex = randInt(3) === 0 ? randInt(els.outfitHead.options.length) : 0;
+    els.outfitFace.selectedIndex = randInt(3) === 0 ? randInt(els.outfitFace.options.length) : 0;
+    els.outfitNeck.selectedIndex = randInt(3) === 0 ? randInt(els.outfitNeck.options.length) : 0;
+    els.outfitTop.selectedIndex = 1 + randInt(els.outfitTop.options.length - 1);
+    els.outfitWaist.selectedIndex = randInt(3) === 0 ? randInt(els.outfitWaist.options.length) : 0;
+    els.outfitBottom.selectedIndex = 1 + randInt(els.outfitBottom.options.length - 1);
+    els.outfitArms.selectedIndex = 1 + randInt(els.outfitArms.options.length - 1);
+    els.outfitLegs.selectedIndex = 1 + randInt(els.outfitLegs.options.length - 1);
+    els.outfitShoes.selectedIndex = 1 + randInt(els.outfitShoes.options.length - 1);
+    els.outfitOuter.selectedIndex = randInt(3) === 0 ? randInt(els.outfitOuter.options.length) : 0;
+    els.hairstyle.selectedIndex = 1 + randInt(els.hairstyle.options.length - 1);
+    els.hairColor.selectedIndex = 1 + randInt(els.hairColor.options.length - 1);
+    els.bodyType.selectedIndex = 1 + randInt(els.bodyType.options.length - 1);
+    els.finish.selectedIndex = 1 + randInt(els.finish.options.length - 1);
+    els.epoch.selectedIndex = 1 + randInt(els.epoch.options.length - 1);
+    els.style.selectedIndex = 1 + randInt(els.style.options.length - 1);
+    els.fashionStyle.selectedIndex = randInt(3) === 0 ? randInt(els.fashionStyle.options.length) : 0;
+    syncFashionStyleChips();
+    els.forceRealism.checked = randInt(5) !== 0;
+    updateForceRealismUI();
+    els.noBase.checked = randInt(4) === 0;
+    els.base.disabled = els.noBase.checked;
+    els.base.selectedIndex = 1 + randInt(els.base.options.length - 1);
+    els.lighting.selectedIndex = 1 + randInt(els.lighting.options.length - 1);
+    els.cleanBackdrop.checked = randInt(5) === 0;
+    els.lighting.disabled = els.cleanBackdrop.checked;
+    els.camera.selectedIndex = 1 + randInt(els.camera.options.length - 1);
+    els.prop.selectedIndex = randInt(4) === 0 ? randInt(els.prop.options.length) : 0;
+    els.propText.value = '';
+    generate();
+  }
+
+  updateForceRealismUI();
+  fillSelect(els.armR, limbOptions(ARM_DESC, 'right', 'arm'));
+  fillSelect(els.armL, limbOptions(ARM_DESC, 'left', 'arm'));
+  fillSelect(els.handR, limbOptions(HAND_DESC, 'right', 'hand'));
+  fillSelect(els.handL, limbOptions(HAND_DESC, 'left', 'hand'));
+  fillSelect(els.legR, limbOptions(LEG_DESC, 'right', 'leg'));
+  fillSelect(els.legL, limbOptions(LEG_DESC, 'left', 'leg'));
+
+  document.getElementById('poseCategoryHint').textContent = POSE_CATEGORY_HINTS[state.poseCategory] || '';
+  refreshGenderDependent();
+  generate();
+})();
+</script>
