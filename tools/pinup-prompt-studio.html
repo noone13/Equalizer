@@ -495,19 +495,20 @@
       <div class="card stack">
         <div class="section-title"><span class="section-num">07</span>Kadr, światło, tło</div>
         <div id="lightingGroup">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem;">
-            <label class="field-label" for="lighting" style="margin-bottom:0;">Tło i oświetlenie</label>
-            <label class="check-item" style="white-space:nowrap;"><input type="checkbox" id="cleanBackdrop">Czyste tło produktowe</label>
-          </div>
+          <label class="field-label" for="bgTone">Tło (wymagane)</label>
+          <select id="bgTone">
+            <option value="a seamless plain light grey studio background" selected>Jasnoszare</option>
+            <option value="a seamless plain white studio background">Białe</option>
+          </select>
+          <p class="field-hint">Tło jest zawsze jasnoszare lub białe — to twarde wymaganie, niezależne od reszty ustawień, dopisywane na stałe do promptu.</p>
+          <label class="field-label" for="lighting" style="margin-top:.8rem;">Oświetlenie</label>
           <select id="lighting">
             <option value="" selected>— brak —</option>
-            <option value="white studio cyclorama backdrop, soft diffused light">Białe studio (cyklorama)</option>
-            <option value="neon-lit retro diner at night, pink and blue glow">Neonowy diner nocą</option>
-            <option value="dramatic side rim lighting against a black background">Rim light na czerni</option>
-            <option value="warm golden-hour light on a beach backdrop">Złota godzina, plaża</option>
-            <option value="illuminated collector's display case in a figure shop">Gablota kolekcjonerska</option>
+            <option value="soft diffused studio light, no harsh shadows">Miękkie rozproszone światło</option>
+            <option value="bright even studio light, minimal shadows">Jasne, równomierne światło</option>
+            <option value="dramatic side rim lighting, soft shadow falloff">Boczne światło konturowe (rim light)</option>
+            <option value="warm accent light from one side, gentle highlight on the resin">Ciepłe boczne doświetlenie</option>
           </select>
-          <p class="field-hint">„Czyste tło" wymusza płaskie, neutralne tło studyjne — przydatne jako referencja do dalszej obróbki / druku 3D.</p>
         </div>
         <div>
           <label class="field-label" for="camera">Obiektyw / ujęcie</label>
@@ -1275,7 +1276,7 @@
     outfitShoes: document.getElementById('outfitShoes'), outfitOuter: document.getElementById('outfitOuter'),
     finish: document.getElementById('finish'),
     base: document.getElementById('base'), noBase: document.getElementById('noBase'),
-    lighting: document.getElementById('lighting'), cleanBackdrop: document.getElementById('cleanBackdrop'),
+    lighting: document.getElementById('lighting'), bgTone: document.getElementById('bgTone'),
     camera: document.getElementById('camera'),
     prop: document.getElementById('prop'), propText: document.getElementById('propText'),
     output: document.getElementById('output'), outputLabel: document.getElementById('outputLabel'),
@@ -1456,10 +1457,7 @@
     generate();
   });
   els.base.addEventListener('change', generate);
-  els.cleanBackdrop.addEventListener('change', function(){
-    els.lighting.disabled = els.cleanBackdrop.checked;
-    generate();
-  });
+  els.bgTone.addEventListener('change', generate);
   els.lighting.addEventListener('change', generate);
   els.finish.addEventListener('change', generate);
   els.camera.addEventListener('change', generate);
@@ -1525,9 +1523,7 @@
     if(els.noBase.checked){
       no.push('display base', 'pedestal', 'plinth', 'stand');
     }
-    if(els.cleanBackdrop.checked){
-      no.push('background props', 'busy scenery', 'colored backdrop');
-    }
+    no.push('background props', 'busy scenery', 'colored backdrop', 'colorful background', 'patterned background', 'outdoor scene', 'dark background', 'black background');
     if(isRealismBoostActive()){
       no.push('illustration', 'digital painting', 'concept art', 'anime art style', 'cartoon',
         '3D render look', 'CGI look', 'airbrushed digital art', 'oil painting texture', 'brush strokes on the image itself',
@@ -1545,10 +1541,12 @@
     return Array.prototype.slice.call(document.querySelectorAll('#markers input:checked')).map(function(i){ return i.value; });
   }
 
+  function bgTonePhrase(){
+    return els.bgTone.value;
+  }
+
   function lightingPhrase(){
-    return els.cleanBackdrop.checked
-      ? 'plain solid neutral grey seamless studio backdrop, bright even lighting, no background props, clean product-reference shot'
-      : els.lighting.value;
+    return els.lighting.value;
   }
 
   function basePhrase(){
@@ -1588,7 +1586,7 @@
     var pose = composePoseText();
     var finish = els.finish.value,
         base = basePhrase(), epoch = els.epoch.value, artStyle = els.style.value,
-        lighting = lightingPhrase(), camera = els.camera.value, prop = propPhrase(),
+        bg = bgTonePhrase(), lighting = lightingPhrase(), camera = els.camera.value, prop = propPhrase(),
         hairstyle = els.hairstyle.value, hairColor = els.hairColor.value, bodyType = els.bodyType.value,
         outfit = outfitBits(),
         subject = subjectPhrase(),
@@ -1615,7 +1613,8 @@
         + (outfit.length ? 'Outfit (sculpted and painted onto the figurine, head to toe): ' + outfit.map(function(b){ return b[0] + ' — ' + b[1]; }).join('; ') + '.\n' : '')
         + (finish ? 'Finish: ' + finish + ', with visible brush depth and realistic paint shading.\n' : '')
         + (base ? 'Base: ' + base + '.\n' : '')
-        + (lighting ? 'Scene: ' + lighting + '.\n' : '')
+        + 'Background: ' + bg + ', no other background elements, no colored or busy backdrop.\n'
+        + (lighting ? 'Lighting: ' + lighting + '.\n' : '')
         + (camera ? 'Lens: ' + camera + '.\n' : '')
         + (prop ? 'Prop: ' + prop + '.\n' : '')
         + (markers.length ? 'Collector details: ' + markers.join(', ') + '.\n' : '')
@@ -1641,6 +1640,7 @@
       tags = tags.concat(outfit.map(function(b){ return b[1]; }));
       if(finish) tags.push(finish);
       if(base) tags.push(base);
+      tags.push(bg);
       if(lighting) tags.push(lighting);
       if(camera) tags.push(camera);
       if(prop) tags.push(prop);
@@ -1711,7 +1711,7 @@
       pose:1, backArch:2, hipTilt:1, microRules:true,
       outfitHead:0, outfitFace:0, outfitNeck:1, outfitTop:1, outfitWaist:0, outfitBottom:1, outfitArms:1, outfitLegs:1, outfitShoes:1, outfitOuter:0,
       hairstyle:1, hairColor:4, bodyType:1,
-      finish:1, base:1, epoch:2, style:1, noBase:false, lighting:1, cleanBackdrop:false, camera:1, prop:''
+      finish:1, base:1, epoch:2, style:1, noBase:false, lighting:1, camera:1, prop:''
     },
     'm-military': {
       gender:'mężczyzna', poseCategory:'standing',
@@ -1719,7 +1719,7 @@
       pose:1, backArch:0, hipTilt:0, microRules:true,
       outfitHead:0, outfitFace:0, outfitNeck:0, outfitTop:2, outfitWaist:0, outfitBottom:4, outfitArms:1, outfitLegs:1, outfitShoes:4, outfitOuter:4,
       hairstyle:2, hairColor:1, bodyType:1,
-      finish:2, base:4, epoch:1, style:1, noBase:false, lighting:2, cleanBackdrop:false, camera:3, prop:''
+      finish:2, base:4, epoch:1, style:1, noBase:false, lighting:2, camera:3, prop:''
     },
     'm-garage': {
       gender:'mężczyzna', poseCategory:'kneeling',
@@ -1727,7 +1727,7 @@
       pose:1, backArch:0, hipTilt:1, microRules:true,
       outfitHead:0, outfitFace:1, outfitNeck:0, outfitTop:4, outfitWaist:1, outfitBottom:3, outfitArms:2, outfitLegs:0, outfitShoes:3, outfitOuter:0,
       hairstyle:3, hairColor:2, bodyType:1,
-      finish:1, base:3, epoch:2, style:1, noBase:false, lighting:3, cleanBackdrop:false, camera:2, prop:'holding a chrome wrench'
+      finish:1, base:3, epoch:2, style:1, noBase:false, lighting:3, camera:2, prop:'holding a chrome wrench'
     },
     'duo-diner': {
       gender:'duet', poseCategory:'seated',
@@ -1735,7 +1735,7 @@
       pose:2, backArch:1, hipTilt:1, microRules:true,
       outfitHead:0, outfitFace:0, outfitNeck:1, outfitTop:3, outfitWaist:0, outfitBottom:2, outfitArms:2, outfitLegs:1, outfitShoes:1, outfitOuter:0,
       hairstyle:2, hairColor:3, bodyType:1,
-      finish:3, base:4, epoch:2, style:1, noBase:false, lighting:2, cleanBackdrop:false, camera:1, prop:''
+      finish:3, base:4, epoch:2, style:1, noBase:false, lighting:2, camera:1, prop:''
     }
   };
 
@@ -1786,8 +1786,7 @@
     els.noBase.checked = p.noBase;
     els.base.disabled = p.noBase;
     els.lighting.selectedIndex = p.lighting;
-    els.cleanBackdrop.checked = p.cleanBackdrop;
-    els.lighting.disabled = p.cleanBackdrop;
+    els.bgTone.selectedIndex = 0;
     els.camera.selectedIndex = p.camera;
     els.prop.value = p.prop || '';
     els.propText.value = '';
@@ -1848,8 +1847,7 @@
     els.base.disabled = els.noBase.checked;
     els.base.selectedIndex = 1 + randInt(els.base.options.length - 1);
     els.lighting.selectedIndex = 1 + randInt(els.lighting.options.length - 1);
-    els.cleanBackdrop.checked = randInt(5) === 0;
-    els.lighting.disabled = els.cleanBackdrop.checked;
+    els.bgTone.selectedIndex = randInt(els.bgTone.options.length);
     els.camera.selectedIndex = 1 + randInt(els.camera.options.length - 1);
     els.prop.selectedIndex = randInt(4) === 0 ? randInt(els.prop.options.length) : 0;
     els.propText.value = '';
